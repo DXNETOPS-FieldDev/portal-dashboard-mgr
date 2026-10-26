@@ -2,3 +2,5 @@ flask
 requests
 urllib3
 lxml
+paramiko
+pymysql

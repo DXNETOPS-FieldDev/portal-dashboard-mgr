@@ -29,10 +29,24 @@
     </button>
   </header>
 
+  <nav id="stepper" aria-label="Progress" class="sticky top-0 z-30 bg-white border-b border-gray-200 shadow-sm">
+    <ol class="max-w-4xl mx-auto px-4 py-2 flex items-center gap-2 text-sm">
+      <li><a href="#step-source" data-step="1" class="step-link flex items-center gap-2 px-2 py-1 rounded hover:bg-gray-50"><span class="step-badge w-6 h-6 rounded-full border text-xs font-semibold flex items-center justify-center">1</span>Source</a></li>
+      <li class="text-gray-300" aria-hidden="true">&rsaquo;</li>
+      <li><a href="#step-select" data-step="2" class="step-link flex items-center gap-2 px-2 py-1 rounded hover:bg-gray-50"><span class="step-badge w-6 h-6 rounded-full border text-xs font-semibold flex items-center justify-center">2</span>Select</a></li>
+      <li class="text-gray-300" aria-hidden="true">&rsaquo;</li>
+      <li><a href="#step-target" data-step="3" class="step-link flex items-center gap-2 px-2 py-1 rounded hover:bg-gray-50"><span class="step-badge w-6 h-6 rounded-full border text-xs font-semibold flex items-center justify-center">3</span>Target</a></li>
+      <li class="text-gray-300" aria-hidden="true">&rsaquo;</li>
+      <li><a href="#step-export" data-step="4" class="step-link flex items-center gap-2 px-2 py-1 rounded hover:bg-gray-50"><span class="step-badge w-6 h-6 rounded-full border text-xs font-semibold flex items-center justify-center">4</span>Export &amp; edit</a></li>
+      <li class="text-gray-300" aria-hidden="true">&rsaquo;</li>
+      <li><a href="#step-import" data-step="5" class="step-link flex items-center gap-2 px-2 py-1 rounded hover:bg-gray-50"><span class="step-badge w-6 h-6 rounded-full border text-xs font-semibold flex items-center justify-center">5</span>Test &amp; import</a></li>
+    </ol>
+  </nav>
+
   <main class="max-w-4xl mx-auto mt-6 px-4">
 
     <section id="panel-bulk" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-5">
-      <div class="border border-gray-200 rounded-lg p-4 space-y-4">
+      <div id="step-source" class="scroll-mt-16 border border-gray-200 rounded-lg p-4 space-y-4">
         <h3 class="text-sm font-semibold text-gray-700">Source Server</h3>
 
         <div>
@@ -82,63 +96,90 @@
           Ignore SSL Verification
           <span class="inline-flex items-center justify-center w-4 h-4 rounded-full border border-gray-400 text-gray-500 text-[10px] font-bold cursor-help" title="Skips certificate checks for this server. Only enable this for servers you trust, such as internal servers using self-signed certificates.">i</span>
         </label>
-      </div>
 
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Dashboards to Export</label>
-        <div id="bulk-export-rows" class="space-y-2"></div>
-        <button onclick="addBulkExportRow()"
-          class="mt-2 text-sm font-medium px-4 py-2 rounded border border-gray-300 text-gray-700 hover:bg-gray-50">
-          + Add dashboard
-        </button>
-      </div>
-
-      <div class="flex items-center gap-3">
-        <button id="bulk-export-all-btn" onclick="bulkExportAll()"
-          class="bg-white text-[#376180] text-sm font-medium px-4 py-2 rounded border border-[#376180] hover:bg-[#376180]/10 disabled:opacity-50 disabled:cursor-not-allowed">
-          Export All
-        </button>
-        <button id="bulk-save-all-btn" onclick="saveAllDashboardsToFile()"
-          class="bg-white text-emerald-700 text-sm font-medium px-4 py-2 rounded border border-emerald-700 hover:bg-emerald-50">
-          Save Dashboards to File
-        </button>
-        <button onclick="resetBulkForm()"
-          class="text-sm font-medium px-4 py-2 rounded border border-gray-300 text-gray-700 hover:bg-gray-50">
-          Reset
-        </button>
-        <label class="flex items-center gap-2 text-sm text-gray-700">
-          <input id="bulk-keep-auth" type="checkbox" class="rounded border-gray-300">
-          Keep authentication
-        </label>
-        <span id="bulk-export-summary" class="text-sm font-medium"></span>
-      </div>
-
-      <div class="flex items-center gap-3">
-        <label class="text-sm font-medium px-4 py-2 rounded border border-gray-300 text-gray-700 hover:bg-gray-50 cursor-pointer">
-          Upload Dashboard XML
-          <input id="bulk-upload-input" type="file" accept=".xml,text/xml" multiple class="hidden" onchange="onBulkUploadFiles(event)">
-        </label>
-        <span class="text-sm text-gray-500">Add one or more previously-exported dashboard XML files</span>
-      </div>
-
-      <div id="bulk-import-section" class="hidden">
-        <div class="flex items-center justify-between mb-1">
-          <label class="block text-sm font-medium text-gray-700">Dashboards to Import</label>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="expandAllBulkImportRows()"
-              class="text-sm font-medium px-3 py-1 rounded border border-gray-300 text-gray-700 hover:bg-gray-50">
-              Expand All
-            </button>
-            <button type="button" onclick="collapseAllBulkImportRows()"
-              class="text-sm font-medium px-3 py-1 rounded border border-gray-300 text-gray-700 hover:bg-gray-50">
-              Collapse All
-            </button>
-          </div>
+        <div class="flex items-center gap-3">
+          <button id="bulk-source-test-creds-btn" type="button" onclick="testCredentials('bulk-source')"
+            title="Makes one read-only request to check the credentials. Wrong credentials count as a failed login, and the Portal may block this app's address after several."
+            class="bg-white text-[#376180] text-sm font-medium px-4 py-2 rounded border border-[#376180] hover:bg-[#376180]/10 disabled:opacity-50 disabled:cursor-not-allowed">
+            Test Credentials
+          </button>
         </div>
-        <div id="bulk-import-rows" class="space-y-3"></div>
+        <div id="bulk-source-test-creds-result" class="text-sm font-medium"></div>
       </div>
 
-      <div class="border border-gray-200 rounded-lg p-4 space-y-4">
+      <div id="step-select" class="scroll-mt-16 border border-gray-200 rounded-lg p-4 space-y-4">
+        <div>
+          <h3 class="text-sm font-semibold text-gray-700">Discover All Dashboards <span class="inline-flex items-center justify-center w-4 h-4 rounded-full border border-gray-400 text-gray-500 text-[10px] font-bold align-middle cursor-help" title="The Portal REST API has no list endpoint, so dashboards are listed by querying the Portal database (read-only). Uses the Portal URL and Basic-auth username above. Fill in SSH credentials to reach the database through an SSH tunnel to the Portal host; leave them blank to connect to the database directly.">i</span></h3>
+          <p class="text-xs text-gray-500 mt-1">Requires Basic authentication above (the username identifies the tenant).</p>
+        </div>
+
+        <div class="grid grid-cols-4 gap-4">
+          <input id="bulk-db-name" type="text" value="netqosportal" placeholder="Database name"
+            class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm">
+          <input id="bulk-db-port" type="text" value="3306" placeholder="Database port"
+            class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm">
+          <input id="bulk-db-user" type="text" placeholder="Database user"
+            class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm">
+          <input id="bulk-db-password" type="password" placeholder="Database password"
+            class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm">
+        </div>
+
+        <details id="bulk-ssh-details" class="border border-gray-200 rounded-md">
+          <summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+            SSH tunnel (optional)
+          </summary>
+          <div class="px-3 pb-3 pt-2 space-y-3">
+            <p class="text-xs text-gray-500">
+              By default this tool connects to the Portal database directly on the database port above. Use an SSH tunnel
+              only if that port can't be reached from where this tool runs (for example, a firewall that allows SSH but blocks
+              port 3306, or a database user that only accepts logins from the Portal host itself). The tool then logs in to
+              the Portal host over SSH and reaches the database through that connection. The SSH account is only used as a
+              network path; no commands are run on the Portal host. Leave the SSH user blank to connect directly.
+            </p>
+            <div class="grid grid-cols-3 gap-4">
+              <input id="bulk-ssh-user" type="text" placeholder="SSH user"
+                class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm">
+              <input id="bulk-ssh-port" type="text" value="22" placeholder="SSH port"
+                class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm">
+              <input id="bulk-ssh-password" type="password" placeholder="SSH password"
+                class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm">
+            </div>
+          </div>
+        </details>
+
+        <div class="flex items-center gap-3">
+          <button id="bulk-db-test-btn" type="button" onclick="testDatabase()"
+            title="Checks the database (and SSH) settings without listing anything. Wrong credentials count as failed logins, so test once and fix the details rather than clicking repeatedly."
+            class="bg-white text-[#376180] text-sm font-medium px-4 py-2 rounded border border-[#376180] hover:bg-[#376180]/10 disabled:opacity-50 disabled:cursor-not-allowed">
+            Test Database
+          </button>
+          <button id="bulk-load-dashboards-btn" onclick="loadAllDashboards()"
+            class="bg-white text-[#376180] text-sm font-medium px-4 py-2 rounded border border-[#376180] hover:bg-[#376180]/10 disabled:opacity-50 disabled:cursor-not-allowed">
+            Load All Dashboards
+          </button>
+          <span id="bulk-load-summary" class="text-sm font-medium"></span>
+        </div>
+        <div id="bulk-db-test-result" class="text-sm font-medium"></div>
+
+        <div id="bulk-discovered-section" class="hidden space-y-2">
+          <div>
+            <div class="flex items-center gap-4">
+              <label class="flex items-center gap-2 text-sm font-medium text-gray-700">
+                <input id="bulk-discovered-select-all" type="checkbox" checked onchange="toggleAllDiscovered(this.checked)" class="rounded border-gray-300">
+                <span id="bulk-discovered-select-all-label">Select all</span>
+              </label>
+              <button type="button" onclick="setAllDiscoveredGroupsOpen(true)" class="text-sm text-[#376180] hover:underline">Expand all</button>
+              <button type="button" onclick="setAllDiscoveredGroupsOpen(false)" class="text-sm text-[#376180] hover:underline">Collapse all</button>
+              <span id="bulk-discovered-count" class="ml-auto text-sm font-medium text-gray-600"></span>
+            </div>
+            <input id="bulk-discovered-search" type="search" placeholder="Filter by title, menu, or page ID" oninput="filterDiscovered()"
+              class="mt-2 w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div id="bulk-discovered-rows" class="max-h-96 overflow-y-auto border border-gray-200 rounded-md divide-y divide-gray-200"></div>
+        </div>
+      </div>
+
+      <div id="step-target" class="scroll-mt-16 border border-gray-200 rounded-lg p-4 space-y-4">
         <h3 class="text-sm font-semibold text-gray-700">Target Server</h3>
 
         <div>
@@ -188,9 +229,68 @@
           Ignore SSL Verification
           <span class="inline-flex items-center justify-center w-4 h-4 rounded-full border border-gray-400 text-gray-500 text-[10px] font-bold cursor-help" title="Skips certificate checks for this server. Only enable this for servers you trust, such as internal servers using self-signed certificates.">i</span>
         </label>
+
+        <div class="flex items-center gap-3">
+          <button id="bulk-target-test-creds-btn" type="button" onclick="testCredentials('bulk-target')"
+            title="Makes one read-only request to check the credentials. Wrong credentials count as a failed login, and the Portal may block this app's address after several."
+            class="bg-white text-[#376180] text-sm font-medium px-4 py-2 rounded border border-[#376180] hover:bg-[#376180]/10 disabled:opacity-50 disabled:cursor-not-allowed">
+            Test Credentials
+          </button>
+        </div>
+        <div id="bulk-target-test-creds-result" class="text-sm font-medium"></div>
+      </div>
+
+      <div id="bulk-export-section" class="hidden">
+        <label class="block text-sm font-medium text-gray-700 mb-1">Dashboards to Export</label>
+        <div id="bulk-export-rows" class="space-y-2"></div>
+      </div>
+
+      <div id="step-export" class="scroll-mt-16 flex flex-wrap items-center gap-3">
+        <button id="bulk-export-all-btn" onclick="bulkExportAll()"
+          class="whitespace-nowrap bg-white text-[#376180] text-sm font-medium px-4 py-2 rounded border border-[#376180] hover:bg-[#376180]/10 disabled:opacity-50 disabled:cursor-not-allowed">
+          Export Selected
+        </button>
+        <button id="bulk-save-all-btn" onclick="saveAllDashboardsToFile()"
+          class="whitespace-nowrap bg-white text-emerald-700 text-sm font-medium px-4 py-2 rounded border border-emerald-700 hover:bg-emerald-50">
+          Save Dashboards to File
+        </button>
+        <button onclick="resetBulkForm()"
+          class="whitespace-nowrap text-sm font-medium px-4 py-2 rounded border border-gray-300 text-gray-700 hover:bg-gray-50">
+          Reset
+        </button>
+        <label class="whitespace-nowrap flex items-center gap-2 text-sm text-gray-700">
+          <input id="bulk-keep-auth" type="checkbox" class="rounded border-gray-300">
+          Keep authentication
+        </label>
+        <span id="bulk-export-summary" class="text-sm font-medium"></span>
       </div>
 
       <div class="flex items-center gap-3">
+        <label class="text-sm font-medium px-4 py-2 rounded border border-gray-300 text-gray-700 hover:bg-gray-50 cursor-pointer">
+          Upload Dashboard XML
+          <input id="bulk-upload-input" type="file" accept=".xml,text/xml" multiple class="hidden" onchange="onBulkUploadFiles(event)">
+        </label>
+        <span class="text-sm text-gray-500">Add one or more previously-exported dashboard XML files</span>
+      </div>
+
+      <div id="bulk-import-section" class="hidden">
+        <div class="flex items-center justify-between mb-1">
+          <label class="block text-sm font-medium text-gray-700">Dashboards to Import</label>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="expandAllBulkImportRows()"
+              class="text-sm font-medium px-3 py-1 rounded border border-gray-300 text-gray-700 hover:bg-gray-50">
+              Expand All
+            </button>
+            <button type="button" onclick="collapseAllBulkImportRows()"
+              class="text-sm font-medium px-3 py-1 rounded border border-gray-300 text-gray-700 hover:bg-gray-50">
+              Collapse All
+            </button>
+          </div>
+        </div>
+        <div id="bulk-import-rows" class="space-y-3"></div>
+      </div>
+
+      <div id="step-import" class="scroll-mt-16 flex flex-wrap items-center gap-3">
         <button id="bulk-test-import-btn" onclick="bulkTestImportAll()" disabled
           title="Checks this batch against the target server for naming collisions without actually importing anything."
           class="bg-white text-[#376180] text-sm font-medium px-4 py-2 rounded border border-[#376180] hover:bg-[#376180]/10 disabled:opacity-50 disabled:cursor-not-allowed">
@@ -201,6 +301,7 @@
           Import All
         </button>
         <span id="bulk-import-summary" class="text-sm font-medium"></span>
+        <span id="bulk-import-hint" class="hidden basis-full text-sm text-gray-500">Run Test Import first. Import All unlocks once every dashboard has been tested, and imports only the ones that passed. Changing a dashboard or the target server means testing again.</span>
       </div>
     </section>
 
@@ -217,124 +318,178 @@
 
     <div class="px-6 py-6 text-sm text-gray-700 space-y-6">
       <p>
-        This guide explains how to use the NetOps Portal Dashboard Manager to copy dashboards from one
-        DX NetOps Portal server to another. It's written for NetOps Portal administrators and designers
-        — no scripting or REST API knowledge required.
+        This guide explains how to use the NetOps Portal Dashboard Manager to find the dashboards on a DX NetOps Portal server, save them to a file, and copy them to another Portal server. It's written for NetOps Portal administrators and designers — no scripting or REST API knowledge required.
       </p>
 
       <nav class="border border-gray-200 rounded-lg p-4 space-y-1">
         <p class="font-semibold text-gray-900 mb-2">On this page</p>
         <a href="#docs-what" class="block text-blue-600 hover:underline">What This Tool Does</a>
         <a href="#docs-before" class="block text-blue-600 hover:underline">Before You Start</a>
+        <a href="#docs-quickstart" class="block text-blue-600 hover:underline">Quick Start</a>
         <a href="#docs-workflow" class="block text-blue-600 hover:underline">Step-by-Step Workflow</a>
+        <a href="#docs-dbaccount" class="block text-blue-600 hover:underline">Setting Up a Read-Only Database Account</a>
+        <a href="#docs-know" class="block text-blue-600 hover:underline">Good to Know</a>
         <a href="#docs-auth" class="block text-blue-600 hover:underline">Authentication Options</a>
         <a href="#docs-troubleshooting" class="block text-blue-600 hover:underline">Troubleshooting</a>
       </nav>
 
       <div>
         <h3 id="docs-what" class="text-base font-semibold text-gray-900 mb-2">What This Tool Does</h3>
-        <p>
-          Copying a dashboard between two Portal servers (for example, dev to prod) normally means
-          hand-crafting authenticated API calls and manually editing the dashboard's XML to avoid naming
-          conflicts on the target server. This tool does that from a browser instead: you point it at a
-          source server to <span class="font-medium">export</span> one or more dashboards, review and
-          adjust a few fields per dashboard, then point it at a target server to
-          <span class="font-medium">import</span> them.
-        </p>
-        <p class="mt-2">
-          Along the way, you can also <span class="font-medium">download the exported dashboards to a
-          file</span> — a single <code>.zip</code> containing one XML file per dashboard — for
-          safe-keeping or backup, whether or not you go on to import them anywhere.
-        </p>
-        <p class="mt-2">You can use it for a single dashboard or a whole batch — the steps are the same either way.</p>
+        <p>Copying a dashboard between two Portal servers (for example, dev to prod) normally means hand-crafting authenticated API calls and manually editing the dashboard's XML to avoid naming conflicts on the target server. This tool does that from a browser instead: you point it at a source server, pick the dashboards you want from a list of <span class="font-medium">all</span> the dashboards on it, <span class="font-medium">export</span> them, review and adjust a few fields per dashboard, then point it at a target server to <span class="font-medium">import</span> them.</p>
+        <p class="mt-2">Along the way, you can also <span class="font-medium">download the exported dashboards to a file</span> — a single <code>.zip</code> containing one XML file per dashboard plus a <code>manifest.json</code> — for safe-keeping or backup, whether or not you go on to import them anywhere.</p>
+        <p class="mt-2">You can use it for a single dashboard or the whole server — the steps are the same either way.</p>
       </div>
 
       <div>
         <h3 id="docs-before" class="text-base font-semibold text-gray-900 mb-2">Before You Start</h3>
         <p>You'll need:</p>
-        <ul class="list-disc list-inside space-y-1 mt-1">
-          <li><span class="font-medium">A NetOps Portal account with administrative or designer rights</span> on both the source and target servers.</li>
-          <li><span class="font-medium">The dashboard URL(s)</span> you want to copy, from the source server — copy these straight from your browser's address bar while viewing a dashboard in Portal.</li>
-          <li><span class="font-medium">Credentials</span> for both servers, if they require authentication.</li>
-        </ul>
+        <ul class="list-disc list-inside space-y-1 mt-2"><li><span class="font-medium">A NetOps Portal account with administrative or designer rights</span> on both the source and target servers. Exporting and importing dashboards requires these permissions. Use a <span class="font-medium">Basic</span> (username and password) account on the source server — the username decides which tenant's dashboards are listed.</li><li><span class="font-medium">A read-only MySQL account on the source Portal server</span>, used only to list the dashboards (the Portal has no "list dashboards" web service). If you don't have one, follow <a href="#docs-dbaccount" class="text-blue-600 hover:underline">Setting Up a Read-Only Database Account</a> below — it takes a few minutes and your Portal administrator can do it.</li><li><span class="font-medium">Network access</span> from the server running this tool to the source Portal (its web port, normally <code>8181</code>) and to the Portal's database (port <code>3306</code>) — or SSH access to the Portal server as an alternative to opening the database port. The target Portal needs only its web port.</li><li><span class="font-medium">Credentials</span> for both Portal servers, if they require authentication (see <a href="#docs-auth" class="text-blue-600 hover:underline">Authentication Options</a> below).</li></ul>
+      </div>
+
+      <div>
+        <h3 id="docs-quickstart" class="text-base font-semibold text-gray-900 mb-2">Quick Start</h3>
+        <ol class="list-decimal list-inside space-y-1 mt-2"><li>Enter the <span class="font-medium">Source Server</span> address and login, then click <span class="font-medium">Test Credentials</span>.</li><li>Under <span class="font-medium">Discover All Dashboards</span>, enter the database user and password and click <span class="font-medium">Test Database</span>, then <span class="font-medium">Load All Dashboards</span>.</li><li>Tick the dashboards you want (type in the filter box to narrow the list, or click a menu name to tick everything in it).</li><li>Enter the <span class="font-medium">Target Server</span> address and login, then click <span class="font-medium">Test Credentials</span>.</li><li>Click <span class="font-medium">Export Selected</span> — or <span class="font-medium">Save Dashboards to File</span> to download them as a zip.</li><li>Review the <span class="font-medium">Dashboards to Import</span>: check each dashboard's menu and title.</li><li>Click <span class="font-medium">Test Import</span> to catch naming collisions, then <span class="font-medium">Import All</span> (it unlocks once the test has run).</li><li>In the target Portal, add the imported dashboards to a menu and assign it to a user role.</li></ol>
+        <p class="mt-2">Each step is explained in detail below. The bar across the top of the page shows the same stages and ticks them off as you go; click one to jump to it. Your connection settings (never passwords or tokens) are remembered in this browser, so a refresh doesn't mean retyping them.</p>
       </div>
 
       <div>
         <h3 id="docs-workflow" class="text-base font-semibold text-gray-900 mb-2">Step-by-Step Workflow</h3>
+        <p id="docs-step-1" class="font-semibold mt-3">1. Fill in the Source Server</p>
+        <p class="mt-2">At the top of the page, enter the connection details for the server you're exporting <span class="font-medium">from</span>:</p>
+        <div class="overflow-x-auto mt-2"><table class="w-full text-sm border border-gray-200"><thead class="bg-gray-50"><tr><th class="text-left font-semibold px-3 py-2 border-b border-gray-200">Field</th><th class="text-left font-semibold px-3 py-2 border-b border-gray-200">What to enter</th></tr></thead><tbody>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top"><span class="font-medium">Portal URL</span></td><td class="px-3 py-2 border-b border-gray-200 align-top">The base address of the source server, e.g. <code>https://netops.example.com:8181/</code>. If you paste a full dashboard URL here by mistake, it's automatically trimmed down to just the server address when you click away.</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top"><span class="font-medium">Port</span></td><td class="px-3 py-2 border-b border-gray-200 align-top">Defaults to <code>8181</code>. Choose <code>443</code> or pick <span class="font-medium">Custom</span> to type a different port. If you've entered a full URL with a port in it, this fills in automatically.</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top"><span class="font-medium">Authentication</span></td><td class="px-3 py-2 border-b border-gray-200 align-top"><code>None</code>, <code>Basic</code> (username/password), or <code>Token</code> (bearer token). See <a href="#docs-auth" class="text-blue-600 hover:underline">Authentication Options</a>. Choose <span class="font-medium">Basic</span> to list dashboards.</td></tr>
+              <tr><td class="px-3 py-2 align-top"><span class="font-medium">Ignore SSL Verification</span></td><td class="px-3 py-2 align-top">Check this only if the source server uses a self-signed certificate you trust.</td></tr>
+            </tbody></table></div>
+        <p class="mt-2">Click <span class="font-medium">Test Credentials</span> to check the login before you start. It makes one read-only request and tells you whether the server accepted the credentials. Wrong credentials count as a failed login, and the Portal blocks an address that fails several times in a short while, so test once and fix the details rather than clicking repeatedly.</p>
+        <p id="docs-step-2" class="font-semibold mt-3">2. Choose the Dashboard(s) to Export</p>
+        <p class="mt-2">Under <span class="font-medium">Discover All Dashboards</span>, enter the details of the read-only database account (see <a href="#docs-dbaccount" class="text-blue-600 hover:underline">Setting Up a Read-Only Database Account</a>):</p>
+        <div class="overflow-x-auto mt-2"><table class="w-full text-sm border border-gray-200"><thead class="bg-gray-50"><tr><th class="text-left font-semibold px-3 py-2 border-b border-gray-200">Field</th><th class="text-left font-semibold px-3 py-2 border-b border-gray-200">What to enter</th></tr></thead><tbody>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top"><span class="font-medium">Database name</span></td><td class="px-3 py-2 border-b border-gray-200 align-top"><code>netqosportal</code> (the Portal's database; already filled in).</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top"><span class="font-medium">Database port</span></td><td class="px-3 py-2 border-b border-gray-200 align-top"><code>3306</code> (already filled in).</td></tr>
+              <tr><td class="px-3 py-2 align-top"><span class="font-medium">Database user / password</span></td><td class="px-3 py-2 align-top">The read-only account you created, e.g. <code>dashboard_ro</code>.</td></tr>
+            </tbody></table></div>
+        <p class="mt-2">The database is on the same server as the Portal URL you entered above. Click <span class="font-medium">Test Database</span> to check these settings, then <span class="font-medium">Load All Dashboards</span>. The list needs Basic authentication above, because the username identifies which tenant's dashboards to show.</p>
+        <p class="mt-2">The dashboards are grouped by menu. Click a menu name to tick or untick everything in it, or click the arrow or the empty part of its row to expand it and pick individual dashboards. <span class="font-medium">Select all</span>, <span class="font-medium">Expand all</span> and <span class="font-medium">Collapse all</span> sit above the list, with a running count of how many dashboards are ticked. Everything starts out ticked. Type in the filter box to show only dashboards whose title, menu, or page ID matches; <span class="font-medium">Select all</span> then becomes <span class="font-medium">Select all matching</span> and ticks or unticks just those (dashboards hidden by the filter keep their tick, and the count still includes them).</p>
+        <p class="mt-2"><span class="font-medium">Test Database</span> connects, confirms the dashboard tables can be read, and (if you've entered the Basic username) that the Portal user exists. If something is wrong it tells you which step failed: the SSH login, the database login, table access, or the Portal user. As with the Portal credentials, wrong logins count as failed attempts, so test once and fix the details.</p>
+        <p class="mt-2"><span class="font-medium">If the database port isn't reachable directly</span> from this tool (for example a firewall allows SSH but blocks port 3306), expand <span class="font-medium">SSH tunnel (optional)</span> and fill in the SSH user and password for the Portal server. The tool then logs in over SSH and reaches the database through that connection; the SSH account is only used as a network path and no commands are run. Leave it collapsed and empty to connect directly.</p>
+        <p id="docs-step-3" class="font-semibold mt-3">3. Export</p>
+        <p class="mt-2">Click <span class="font-medium">Export Selected</span> to export the dashboards you ticked. Each one gets a row showing its own status as it's fetched — a status code (like <code>Status: 200</code>) if it succeeded, or a message if it didn't. If a row fails, fix the connection details and click that row's <span class="font-medium">Retry</span> button — you don't have to re-run the whole batch.</p>
+        <p class="mt-2">Every dashboard that exports successfully is automatically picked up by the next step.</p>
+        <p class="mt-2">If the Portal rejects the credentials, the export <span class="font-medium">stops at the first rejection</span> instead of sending a failed login for every dashboard, and tells you how many were not attempted. The tool also refuses to start if the password or token box is empty.</p>
+        <p class="mt-2">Two things are available at this point regardless of how the export went:</p>
+        <ul class="list-disc list-inside space-y-1 mt-2"><li><span class="font-medium">Save Dashboards to File</span> exports the dashboards you ticked (skipping any already exported) and downloads them as a single <code>dashboards.zip</code> (one XML file per dashboard, named after its title, plus a <code>manifest.json</code> listing what's inside).</li><li><span class="font-medium">Reset</span> clears everything and starts over (it asks you to confirm first if you have a loaded list or staged dashboards). Check <span class="font-medium">Keep authentication</span> first if you want your login details to carry over into the new attempt. The browser also warns you before you close or refresh the page while dashboards are staged but not yet imported.</li></ul>
+        <p class="mt-2 border-l-4 border-gray-200 pl-3 italic"><span class="font-medium not-italic">Already have the XML file?</span> You don't need a Source Server or an export at all — click <span class="font-medium not-italic">Upload Dashboard XML</span> (just below the Export Selected row) and select one or more <code>.xml</code> files. They're staged exactly the same way an export would stage them, ready for the same review, test, and import steps below.</p>
+        <p id="docs-step-4" class="font-semibold mt-3">4. Review and Adjust Each Dashboard</p>
+        <p class="mt-2">Once at least one dashboard exports successfully, a <span class="font-medium">Dashboards to Import</span> section appears below, with one entry per dashboard. Click an entry's title bar to expand or collapse it (or use <span class="font-medium">Expand All</span> / <span class="font-medium">Collapse All</span> to do it for every dashboard at once).</p>
+        <p class="mt-2">For each dashboard, you can see and edit three fields that control how it lands on the target server:</p>
+        <div class="overflow-x-auto mt-2"><table class="w-full text-sm border border-gray-200"><thead class="bg-gray-50"><tr><th class="text-left font-semibold px-3 py-2 border-b border-gray-200">Field</th><th class="text-left font-semibold px-3 py-2 border-b border-gray-200">What it controls</th></tr></thead><tbody>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top"><span class="font-medium">Dashboard Menu</span></td><td class="px-3 py-2 border-b border-gray-200 align-top">The top-level menu group the dashboard will be filed under.</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top"><span class="font-medium">Menu Item</span></td><td class="px-3 py-2 border-b border-gray-200 align-top">Which menu group the dashboard attaches to.</td></tr>
+              <tr><td class="px-3 py-2 align-top"><span class="font-medium">Dashboard Title</span></td><td class="px-3 py-2 align-top">The display name of the imported dashboard.</td></tr>
+            </tbody></table></div>
+        <p class="mt-2">Click <span class="font-medium">Show XML preview</span> under the fields to see a read-only preview of the exact XML that will be sent (click <span class="font-medium">Hide XML preview</span> to close it). The preview is built only while it's open, which keeps the page fast with dozens of dashboards, and for a very large dashboard it shows just the first 50 KB; the full XML is always what gets imported.</p>
+        <p class="mt-2"><span class="font-medium">Why this matters:</span> if a dashboard with the exact same title already exists on the target server, the import will fail with a naming collision. Check the title (and menu placement) before importing, and rename it here if needed — this doesn't touch the original dashboard, only the copy you're about to create.</p>
+        <p class="mt-2">Two shortcuts make this faster across a batch:</p>
+        <ul class="list-disc list-inside space-y-1 mt-2"><li><span class="font-medium">Copy to all</span> (under Dashboard Menu) copies that one dashboard's menu into the Dashboard Menu field of every other dashboard in the batch — handy when they're all going to the same place.</li><li><span class="font-medium">Copy to Dashboard Title</span> (under Menu Item) copies that dashboard's own Menu Item into its own Dashboard Title, for the (common) case where you want them to match. This only affects that one dashboard.</li></ul>
+        <p id="docs-step-5" class="font-semibold mt-3">5. Fill in the Target Server</p>
+        <p class="mt-2">Enter the connection details for the server you're importing <span class="font-medium">to</span> — same fields as the Source Server (Portal URL, Port, Authentication, Ignore SSL Verification), and click <span class="font-medium">Test Credentials</span> to check the login. The Target Server card sits just above the export buttons, so you can fill it in before exporting (to check the login early) or any time before Test Import. The target needs only its Portal web login; no database access is required. Note that Test Credentials confirms the login only — whether the account is allowed to import is checked by Test Import in the next step.</p>
+        <p id="docs-step-6" class="font-semibold mt-3">6. Test Import</p>
+        <p class="mt-2">Click <span class="font-medium">Test Import</span> to check every staged dashboard against the target server <span class="italic">without actually importing anything</span>. This catches naming collisions (a dashboard with the same title or menu placement already exists) before you commit to the real import, so you can fix problems up front instead of after a failed batch. <span class="font-medium">Import All</span> stays greyed out until every dashboard has been tested and at least one passed; changing a dashboard, or the target server details, clears the results so you test again.</p>
+        <p class="mt-2">Each dashboard shows its own test result, and a summary tells you how many passed. If something fails, expand that dashboard, adjust its Dashboard Menu / Menu Item / Dashboard Title, and test again.</p>
+        <p id="docs-step-7" class="font-semibold mt-3">7. Import</p>
+        <p class="mt-2">Click <span class="font-medium">Import All</span>. It imports the dashboards that passed Test Import (and haven't already been imported); any that failed the test are marked <span class="font-medium">Skipped</span> and left in place so you can fix and retest them. Each dashboard is sent to the target server one at a time, with its own status shown as it completes. If one fails, fix the fields for that dashboard and use its <span class="font-medium">Retry</span> button — the rest of the batch is unaffected. As with export, the batch stops at the first rejected login.</p>
+        <p id="docs-step-8" class="font-semibold mt-3">8. Finish Up on the Target Server</p>
+        <p class="mt-2">Importing a dashboard does <span class="font-medium">not</span> automatically make it visible to users — it still needs to be added to a menu that a user role can see. See the short version:</p>
+        <ol class="list-decimal list-inside space-y-1 mt-2"><li>In NetOps Portal, go to <span class="font-medium">Administration &gt; User Settings &gt; Menus</span> and create (or reuse) a menu, adding your imported dashboard(s) to it.</li><li>Go to <span class="font-medium">Administration &gt; User Settings &gt; Roles</span>, edit the relevant role, and add that menu to it. This step is required — a menu isn't visible to anyone until it's assigned to their role.</li></ol>
+        <p class="mt-2">Once saved, users with that role see the new menu and its dashboards under the <span class="font-medium">Performance</span> tab in the Portal header.</p>
+      </div>
 
-        <p class="font-semibold mt-3">1. Fill in the Source Server</p>
-        <p class="mt-1">At the top of the page, enter the connection details for the server you're exporting <span class="font-medium">from</span>: Portal URL, Port, Authentication, and Ignore SSL Verification if needed.</p>
+      <div>
+        <h3 id="docs-dbaccount" class="text-base font-semibold text-gray-900 mb-2">Setting Up a Read-Only Database Account</h3>
+        <p>The Portal's web service can export a dashboard if you know its ID, but it has no way to list what dashboards exist. To show you the list, this tool reads the dashboard names and IDs straight from the Portal's MySQL database. It <span class="font-medium">only ever reads</span>, and it needs very little access, so the safe approach is a dedicated account that can do nothing else. This is a one-time job for a Portal administrator, done on the <span class="font-medium">source</span> Portal server.</p>
+        <p class="font-semibold mt-3">What access the account needs</p>
+        <p class="mt-2"><code>SELECT</code> (read) permission on exactly five tables in the Portal's <code>netqosportal</code> database, and nothing more:</p>
+        <div class="overflow-x-auto mt-2"><table class="w-full text-sm border border-gray-200"><thead class="bg-gray-50"><tr><th class="text-left font-semibold px-3 py-2 border-b border-gray-200">Table</th><th class="text-left font-semibold px-3 py-2 border-b border-gray-200">Used for</th></tr></thead><tbody>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top"><code>page_info2</code></td><td class="px-3 py-2 border-b border-gray-200 align-top">Dashboard IDs and titles</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top"><code>page_info2_i18n</code></td><td class="px-3 py-2 border-b border-gray-200 align-top">Dashboard titles in the display language</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top"><code>menus</code></td><td class="px-3 py-2 border-b border-gray-200 align-top">Where each dashboard sits in the menu tree</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top"><code>menus_i18n</code></td><td class="px-3 py-2 border-b border-gray-200 align-top">Menu names in the display language</td></tr>
+              <tr><td class="px-3 py-2 align-top"><code>user_definitions</code></td><td class="px-3 py-2 align-top">Looking up which tenant the Portal user belongs to</td></tr>
+            </tbody></table></div>
+        <p class="mt-2">Don't reuse the Portal's own database account or <code>root</code> for this — a dedicated read-only account limits the damage if its password is ever exposed, and can be removed when you're done.</p>
+        <p class="font-semibold mt-3">Step 1 — Decide where the account may connect from</p>
+        <p class="mt-2">MySQL accounts are tied to the address the connection comes from. Pick the one that matches how you'll use the tool:</p>
+        <div class="overflow-x-auto mt-2"><table class="w-full text-sm border border-gray-200"><thead class="bg-gray-50"><tr><th class="text-left font-semibold px-3 py-2 border-b border-gray-200">How the tool reaches the database</th><th class="text-left font-semibold px-3 py-2 border-b border-gray-200">Use this as <code>&lt;ALLOWED_HOST&gt;</code></th></tr></thead><tbody>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top"><span class="font-medium">Directly over the network</span> (the usual case)</td><td class="px-3 py-2 border-b border-gray-200 align-top">The IP address or hostname of the <span class="font-medium">server running this tool</span>. If the tool runs in Docker (the normal deployment), use the address of the Docker <span class="font-medium">host</span> server, not the container — the database sees the host's address.</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top"><span class="font-medium">Through the SSH tunnel</span></td><td class="px-3 py-2 border-b border-gray-200 align-top"><code>localhost</code> — the connection then comes from the Portal server itself.</td></tr>
+              <tr><td class="px-3 py-2 align-top">Not sure, or the address changes</td><td class="px-3 py-2 align-top"><code>%</code> allows any address. This is the least secure choice; prefer a specific address if you can.</td></tr>
+            </tbody></table></div>
+        <p class="font-semibold mt-3">Step 2 — Log in to MySQL on the Portal server</p>
+        <p class="mt-2">Log in to the Portal server (for example over SSH) and open the MySQL command line as an administrator who is allowed to create accounts — typically <code>root</code>:</p>
+        <pre class="whitespace-pre-wrap font-mono text-xs bg-gray-50 border border-gray-300 rounded p-3 mt-2 overflow-x-auto">mysql -u root -p</pre>
+        <p class="font-semibold mt-3">Step 3 — Create the account and grant read-only access</p>
+        <p class="mt-2">Replace <code>&lt;ALLOWED_HOST&gt;</code> with your choice from Step 1 and <code>&lt;STRONG_PASSWORD&gt;</code> with a new password (MySQL may enforce a minimum strength — use a mix of upper and lower case, digits, and symbols). Run the statements exactly as shown otherwise:</p>
+        <pre class="whitespace-pre-wrap font-mono text-xs bg-gray-50 border border-gray-300 rounded p-3 mt-2 overflow-x-auto">CREATE USER 'dashboard_ro'@'&lt;ALLOWED_HOST&gt;' IDENTIFIED BY '&lt;STRONG_PASSWORD&gt;';
 
-        <p class="font-semibold mt-3">2. Add the Dashboard(s) to Export</p>
-        <p class="mt-1">Click <span class="font-medium">+ Add dashboard</span> to add a row, then paste the full dashboard URL into it. The dashboard's ID is picked out of the URL automatically. Repeat for as many dashboards as you want in this batch, and use <span class="font-medium">Remove</span> to take one back out.</p>
+GRANT SELECT ON netqosportal.page_info2        TO 'dashboard_ro'@'&lt;ALLOWED_HOST&gt;';
+GRANT SELECT ON netqosportal.page_info2_i18n   TO 'dashboard_ro'@'&lt;ALLOWED_HOST&gt;';
+GRANT SELECT ON netqosportal.menus             TO 'dashboard_ro'@'&lt;ALLOWED_HOST&gt;';
+GRANT SELECT ON netqosportal.menus_i18n        TO 'dashboard_ro'@'&lt;ALLOWED_HOST&gt;';
+GRANT SELECT ON netqosportal.user_definitions  TO 'dashboard_ro'@'&lt;ALLOWED_HOST&gt;';</pre>
+        <p class="mt-2">You can use a different account name than <code>dashboard_ro</code>; just enter that name in the tool.</p>
+        <p class="font-semibold mt-3">Step 4 — Check the result</p>
+        <p class="mt-2">Still in the MySQL command line:</p>
+        <pre class="whitespace-pre-wrap font-mono text-xs bg-gray-50 border border-gray-300 rounded p-3 mt-2 overflow-x-auto">SHOW GRANTS FOR 'dashboard_ro'@'&lt;ALLOWED_HOST&gt;';</pre>
+        <p class="mt-2">You should see <code>GRANT USAGE ON *.*</code> and five lines starting <code>GRANT SELECT ON netqosportal...</code> — and nothing else. Then type <code>exit</code>.</p>
+        <p class="font-semibold mt-3">Step 5 — Make sure the tool can reach the database</p>
+        <p class="mt-2"><span class="font-medium">Direct connection.</span> The Portal server's firewall must allow the tool's server to reach TCP port <code>3306</code>. On a server using <code>firewalld</code>, for example (replace the address with the tool server's):</p>
+        <pre class="whitespace-pre-wrap font-mono text-xs bg-gray-50 border border-gray-300 rounded p-3 mt-2 overflow-x-auto">sudo firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="&lt;TOOL_SERVER_IP&gt;" port protocol="tcp" port="3306" accept'
+sudo firewall-cmd --reload</pre>
+        <p class="mt-2"><span class="font-medium">SSH tunnel instead.</span> If you'd rather not open port 3306, skip the firewall change and use the <span class="font-medium">SSH tunnel</span> section in the tool with an SSH account on the Portal server. The server's SSH settings must allow TCP forwarding (the default; it's the <code>AllowTcpForwarding</code> setting in <code>sshd_config</code>).</p>
+        <p class="font-semibold mt-3">Step 6 — Check it in the tool</p>
+        <p class="mt-2">Enter the account's name and password under <span class="font-medium">Discover All Dashboards</span> and click <span class="font-medium">Test Database</span>. A message like <span class="italic">"Connected directly; the dashboard tables are readable. Portal user 'admin' found (tenant 8)."</span> means you're done. If it names a table, that grant is missing — repeat Step 3 for it.</p>
+        <p class="font-semibold mt-3">Removing the account</p>
+        <p class="mt-2">When you no longer need it:</p>
+        <pre class="whitespace-pre-wrap font-mono text-xs bg-gray-50 border border-gray-300 rounded p-3 mt-2 overflow-x-auto">DROP USER 'dashboard_ro'@'&lt;ALLOWED_HOST&gt;';</pre>
+      </div>
 
-        <p class="font-semibold mt-3">3. Export</p>
-        <p class="mt-1">Click <span class="font-medium">Export All</span>. Each row shows its own status as it's fetched. If a row fails, fix it and click that row's <span class="font-medium">Retry</span> button — no need to re-run the whole batch. Every dashboard that exports successfully is automatically picked up by the next step.</p>
-        <p class="mt-1"><span class="font-medium">Save Dashboards to File</span> downloads everything exported so far as a single <code>dashboards.zip</code>, and <span class="font-medium">Reset</span> clears everything and starts over (check <span class="font-medium">Keep authentication</span> first if you want your login details to carry over).</p>
-        <p class="mt-2 border-l-4 border-gray-200 pl-3 italic">Already have the XML file? You don't need a Source Server or an export at all — click <span class="font-medium not-italic">Upload Dashboard XML</span> (just below the Export All row) and select one or more <code>.xml</code> files. They're staged exactly the same way an export would stage them.</p>
-
-        <p class="font-semibold mt-3">4. Review and Adjust Each Dashboard</p>
-        <p class="mt-1">Once at least one dashboard exports successfully, a <span class="font-medium">Dashboards to Import</span> section appears with one entry per dashboard. Click a title bar to expand or collapse it, or use <span class="font-medium">Expand All</span> / <span class="font-medium">Collapse All</span>.</p>
-        <p class="mt-1">Each dashboard has three editable fields: <span class="font-medium">Dashboard Menu</span> (the top-level menu group it will be filed under), <span class="font-medium">Menu Item</span> (which menu group it attaches to), and <span class="font-medium">Dashboard Title</span> (its display name).</p>
-        <p class="mt-1 italic">If a dashboard with the exact same title already exists on the target server, the import will fail with a naming collision — check the title (and menu placement) before importing, and rename it here if needed.</p>
-        <p class="mt-1"><span class="font-medium">Copy to all</span> (under Dashboard Menu) copies that dashboard's menu into every other staged dashboard's Dashboard Menu field. <span class="font-medium">Copy to Dashboard Title</span> (under Menu Item) copies that one dashboard's own Menu Item into its own Dashboard Title.</p>
-
-        <p class="font-semibold mt-3">5. Fill in the Target Server</p>
-        <p class="mt-1">Enter the connection details for the server you're importing <span class="font-medium">to</span> — the same fields as the Source Server.</p>
-
-        <p class="font-semibold mt-3">6. Test Import (Recommended)</p>
-        <p class="mt-1">Click <span class="font-medium">Test Import</span> to check every staged dashboard against the target server without actually importing anything — this catches naming collisions before you commit to the real import. Each dashboard shows its own result, with a summary of how many passed.</p>
-
-        <p class="font-semibold mt-3">7. Import</p>
-        <p class="mt-1">Click <span class="font-medium">Import All</span>. Each dashboard is sent one at a time, with its own status shown as it completes. If one fails, fix its fields and use its <span class="font-medium">Retry</span> button.</p>
-
-        <p class="font-semibold mt-3">8. Finish Up on the Target Server</p>
-        <p class="mt-1">Importing a dashboard does <span class="font-medium">not</span> automatically make it visible to users — it still needs to be added to a menu that a user role can see:</p>
-        <ol class="list-decimal list-inside space-y-1 mt-1">
-          <li>In NetOps Portal, go to Administration &gt; User Settings &gt; Menus and create (or reuse) a menu, adding your imported dashboard(s) to it.</li>
-          <li>Go to Administration &gt; User Settings &gt; Roles, edit the relevant role, and add that menu to it. This step is required — a menu isn't visible to anyone until it's assigned to their role.</li>
-        </ol>
+      <div>
+        <h3 id="docs-know" class="text-base font-semibold text-gray-900 mb-2">Good to Know</h3>
+        <ul class="list-disc list-inside space-y-1 mt-2"><li><span class="font-medium">Which dashboards are listed.</span> The list shows the dashboards that belong to the <span class="font-medium">Portal user you entered</span> (their tenant) and that sit under the <span class="font-medium">Performance</span> menu — exactly the ones the Portal allows to be exported. Dashboards from other tenants, or outside that menu, don't appear.</li><li><span class="font-medium">Export one at a time.</span> Dashboards are exported one after another, never in parallel: the Portal can return the wrong dashboard's content when it's asked for several at once.</li><li><span class="font-medium">Failed logins are counted.</span> The Portal blocks an address that fails to log in several times in a short while (its Password Security settings control how many and for how long). The tool's safeguards — refusing to send a blank password, and stopping a batch at the first rejection — exist to keep you clear of that.</li><li><span class="font-medium">Nothing is changed on the source.</span> Exporting and listing only read. The only server that is ever modified is the target, and only by <span class="font-medium">Import All</span>.</li></ul>
       </div>
 
       <div>
         <h3 id="docs-auth" class="text-base font-semibold text-gray-900 mb-2">Authentication Options</h3>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm border border-gray-200">
-            <thead class="bg-gray-50">
-              <tr>
-                <th class="text-left font-semibold px-3 py-2 border-b border-gray-200">Option</th>
-                <th class="text-left font-semibold px-3 py-2 border-b border-gray-200">When to use it</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td class="px-3 py-2 border-b border-gray-200 align-top font-medium">None</td><td class="px-3 py-2 border-b border-gray-200 align-top">The Portal server doesn't require authentication for this request.</td></tr>
-              <tr><td class="px-3 py-2 border-b border-gray-200 align-top font-medium">Basic</td><td class="px-3 py-2 border-b border-gray-200 align-top">Enter a username and password. Sent as standard HTTP Basic Auth.</td></tr>
-              <tr><td class="px-3 py-2 align-top font-medium">Token</td><td class="px-3 py-2 align-top">Enter a bearer token. Sent as an <code>Authorization: Bearer</code> header.</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="mt-2">Credentials are sent directly to the Portal server you specify and are never saved by this tool — they're cleared on reset unless you check <span class="font-medium">Keep authentication</span>, and they don't persist if you close the browser tab.</p>
+        <div class="overflow-x-auto mt-2"><table class="w-full text-sm border border-gray-200"><thead class="bg-gray-50"><tr><th class="text-left font-semibold px-3 py-2 border-b border-gray-200">Option</th><th class="text-left font-semibold px-3 py-2 border-b border-gray-200">When to use it</th></tr></thead><tbody>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top"><span class="font-medium">None</span></td><td class="px-3 py-2 border-b border-gray-200 align-top">The Portal server doesn't require authentication for this request.</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top"><span class="font-medium">Basic</span></td><td class="px-3 py-2 border-b border-gray-200 align-top">Enter a username and password. Sent as standard HTTP Basic Auth. Required on the source server to list dashboards.</td></tr>
+              <tr><td class="px-3 py-2 align-top"><span class="font-medium">Token</span></td><td class="px-3 py-2 align-top">Enter a bearer token. Sent as an <code>Authorization: Bearer</code> header.</td></tr>
+            </tbody></table></div>
+        <p class="mt-2">Passwords and tokens — including the database and SSH passwords — are sent only to the servers you specify and are never saved by this tool, so enter them again after a page refresh. Everything else in the connection cards (server addresses, ports, authentication type, usernames, the database name, port and user, and the SSH user and port) is remembered in this browser's local storage so a refresh doesn't mean retyping it. <span class="font-medium">Reset</span> clears the server addresses, and the logins too unless you check <span class="font-medium">Keep authentication</span>.</p>
       </div>
 
       <div>
         <h3 id="docs-troubleshooting" class="text-base font-semibold text-gray-900 mb-2">Troubleshooting</h3>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm border border-gray-200">
-            <thead class="bg-gray-50">
-              <tr>
-                <th class="text-left font-semibold px-3 py-2 border-b border-gray-200">Problem</th>
-                <th class="text-left font-semibold px-3 py-2 border-b border-gray-200">Likely cause / fix</th>
-              </tr>
-            </thead>
-            <tbody>
+        <div class="overflow-x-auto mt-2"><table class="w-full text-sm border border-gray-200"><thead class="bg-gray-50"><tr><th class="text-left font-semibold px-3 py-2 border-b border-gray-200">Problem</th><th class="text-left font-semibold px-3 py-2 border-b border-gray-200">Likely cause / fix</th></tr></thead><tbody>
               <tr><td class="px-3 py-2 border-b border-gray-200 align-top">Export fails with a 404</td><td class="px-3 py-2 border-b border-gray-200 align-top">The dashboard may be an out-of-the-box system dashboard — this tool only supports custom dashboards. Confirm it was created manually in Portal.</td></tr>
-              <tr><td class="px-3 py-2 border-b border-gray-200 align-top">Import fails with a naming/title error</td><td class="px-3 py-2 border-b border-gray-200 align-top">A dashboard with that exact title (or menu placement) already exists on the target server. Rename it in the Dashboard Title field and try again, or run Test Import first to catch this before importing.</td></tr>
-              <tr><td class="px-3 py-2 border-b border-gray-200 align-top">"Certificate" or SSL-related errors</td><td class="px-3 py-2 border-b border-gray-200 align-top">The Portal server likely uses a self-signed certificate. If you trust the server, check Ignore SSL Verification for that server.</td></tr>
-              <tr><td class="px-3 py-2 border-b border-gray-200 align-top">Imported dashboard doesn't show up for anyone</td><td class="px-3 py-2 border-b border-gray-200 align-top">It imported successfully but hasn't been added to a menu/role yet — see Step 8 above.</td></tr>
-              <tr><td class="px-3 py-2 align-top">Authentication errors (401/403)</td><td class="px-3 py-2 align-top">Double check the Authentication type and credentials for that server, and confirm the account has administrative or designer rights in Portal.</td></tr>
-            </tbody>
-          </table>
-        </div>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top">Import fails with a naming/title error</td><td class="px-3 py-2 border-b border-gray-200 align-top">A dashboard with that exact title (or menu placement) already exists on the target server. Rename it in the <span class="font-medium">Dashboard Title</span> field and try again, or run <span class="font-medium">Test Import</span> first to catch this before importing.</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top">"Certificate" or SSL-related errors</td><td class="px-3 py-2 border-b border-gray-200 align-top">The Portal server likely uses a self-signed certificate. If you trust the server, check <span class="font-medium">Ignore SSL Verification</span> for that server.</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top">Imported dashboard doesn't show up for anyone</td><td class="px-3 py-2 border-b border-gray-200 align-top">It imported successfully but hasn't been added to a menu/role yet — see <a href="#docs-step-8" class="text-blue-600 hover:underline">Step 8</a> above.</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top">"The Portal rejected the credentials (401)"</td><td class="px-3 py-2 border-b border-gray-200 align-top">The username and password (or token) for that server were not accepted. Check the Authentication type and credentials, use <span class="font-medium">Test Credentials</span>, and confirm the account has administrative or designer rights in Portal. The tool stops the batch at the first rejection so it doesn't keep sending bad logins.</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top">"The Portal blocked this request (403 with no message)"</td><td class="px-3 py-2 border-b border-gray-200 align-top">The Portal blocks an address after too many failed logins (its Password Security settings control how many and for how long). Wait for the block to expire, or ask a Portal administrator to lift it, then use <span class="font-medium">Test Credentials</span> before trying again.</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top">A dashboard shows "Status: 403" while others export</td><td class="px-3 py-2 border-b border-gray-200 align-top">That dashboard can't be exported (for example it isn't under the Dashboards menu or belongs to another tenant). Hover over the status to read the Portal's message.</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top">"Couldn't connect to host:port: connection refused" (or "didn't respond in time", "Couldn't find…")</td><td class="px-3 py-2 border-b border-gray-200 align-top">The address or port is wrong, the Portal isn't running, or a firewall is in the way. Check the Portal URL and port. Hover over the message to see the technical detail. The same applies to the Discover and Target messages.</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top"><span class="font-medium">Import All</span> is greyed out</td><td class="px-3 py-2 border-b border-gray-200 align-top">Run <span class="font-medium">Test Import</span> first. It unlocks once every staged dashboard has been tested and at least one passed. Editing a dashboard, or changing the target server details, clears the test results and locks it again.</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top">"Enter the Basic authentication password"</td><td class="px-3 py-2 border-b border-gray-200 align-top">The password box is empty. Browsers don't restore passwords after a page refresh, so enter it again. Nothing is sent to the Portal until the credentials are filled in.</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top">Test Database: "Database connection failed: (1045, Access denied…)"</td><td class="px-3 py-2 border-b border-gray-200 align-top">The database user or password is wrong, or the account isn't allowed to connect from the tool's address. Check the account name and password, and that <code>&lt;ALLOWED_HOST&gt;</code> (Setting Up a Read-Only Database Account, Step 1) matches the address the Portal server sees — for a Docker deployment, the Docker host's address.</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top">Test Database: "Database connection failed: (2003, Can't connect…)"</td><td class="px-3 py-2 border-b border-gray-200 align-top">The database port isn't reachable from the tool's server — a firewall, or the wrong port. Open port 3306 to the tool's server (Step 5), or use the <span class="font-medium">SSH tunnel</span> instead.</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top">Test Database: "SSH connection failed"</td><td class="px-3 py-2 border-b border-gray-200 align-top">The SSH user, password, or port is wrong, or SSH isn't reachable on the Portal server. If the login works but the connection still fails, check the server allows TCP forwarding (<code>AllowTcpForwarding</code> in <code>sshd_config</code>).</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top">Test Database: "Connected, but the database user cannot read '…'"</td><td class="px-3 py-2 border-b border-gray-200 align-top">The read-only account is missing the <code>SELECT</code> permission on that table. Run the matching <code>GRANT</code> from Step 3.</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top">Test Database: "Connected, but the Portal user '…' was not found"</td><td class="px-3 py-2 border-b border-gray-200 align-top">The Basic username above isn't a Portal user on this server. Enter the Portal login you use to sign in to the Portal.</td></tr>
+              <tr><td class="px-3 py-2 align-top">The list has fewer dashboards than I expect</td><td class="px-3 py-2 align-top">Only dashboards in the Portal user's tenant and under the <span class="font-medium">Performance</span> menu are listed (see Good to Know). Check you're using the right Portal user.</td></tr>
+            </tbody></table></div>
       </div>
     </div>
   </aside>
@@ -443,56 +598,339 @@
       return getPortValue(`${prefix}-port-select`, `${prefix}-port-custom`);
     }
 
-    function addBulkExportRow() {
-      const rowId = ++bulkRowSeq;
-      bulkExportRows.set(rowId, { url: '', pageId: '', status: 'idle', statusCode: null, xml: null, error: null, transferred: false });
-      renderBulkExportRow(rowId);
+    // Dashboards found by "Load All Dashboards", keyed by page ID.
+    let discoveredDashboards = [];
+
+    // Checks the database (and SSH tunnel) settings used by Load All Dashboards without listing anything.
+    async function testDatabase() {
+      const btn = document.getElementById('bulk-db-test-btn');
+      const resultEl = document.getElementById('bulk-db-test-result');
+
+      const url = document.getElementById('bulk-source-url').value.trim();
+      const dbUser = document.getElementById('bulk-db-user').value.trim();
+      const problem = !url ? 'Enter the Source Server Portal URL first.'
+        : !dbUser ? 'Enter the database user.'
+        : document.getElementById('bulk-ssh-user').value.trim() && !document.getElementById('bulk-ssh-password').value
+          ? 'Enter the SSH password, or clear the SSH user to connect directly.' : '';
+      if (problem) return setSummary(resultEl, problem, 'bad', { transient: true });
+
+      btn.disabled = true;
+      setSummary(resultEl, 'Testing...', 'info');
+      try {
+        const res = await fetch('/api/test-database', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            url,
+            username: document.getElementById('bulk-source-username').value,
+            db_name: document.getElementById('bulk-db-name').value.trim(),
+            db_port: document.getElementById('bulk-db-port').value.trim(),
+            db_user: dbUser,
+            db_password: document.getElementById('bulk-db-password').value,
+            ssh_user: document.getElementById('bulk-ssh-user').value.trim(),
+            ssh_port: document.getElementById('bulk-ssh-port').value.trim(),
+            ssh_password: document.getElementById('bulk-ssh-password').value,
+          }),
+        });
+        const data = await res.json();
+        if (data.error) setErrorSummary(resultEl, data.error);
+        else setSummary(resultEl, data.message, 'ok');
+      } catch (err) {
+        setErrorSummary(resultEl, err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function loadAllDashboards() {
+      const btn = document.getElementById('bulk-load-dashboards-btn');
+      const summaryEl = document.getElementById('bulk-load-summary');
+      const setSummary = (text, ok, raw = '') => {
+        summaryEl.textContent = text;
+        summaryEl.title = raw;
+        summaryEl.className = `text-sm font-medium ${ok === null ? 'text-gray-500' : ok ? 'text-emerald-600' : 'text-red-600'}`;
+      };
+
+      const payload = {
+        url: document.getElementById('bulk-source-url').value.trim(),
+        username: document.getElementById('bulk-source-username').value,
+        db_name: document.getElementById('bulk-db-name').value.trim(),
+        db_port: document.getElementById('bulk-db-port').value.trim(),
+        db_user: document.getElementById('bulk-db-user').value.trim(),
+        db_password: document.getElementById('bulk-db-password').value,
+        ssh_user: document.getElementById('bulk-ssh-user').value.trim(),
+        ssh_port: document.getElementById('bulk-ssh-port').value.trim(),
+        ssh_password: document.getElementById('bulk-ssh-password').value,
+      };
+
+      btn.disabled = true;
+      setSummary('Loading...', null);
+      try {
+        const res = await fetch('/api/list-dashboards', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (data.error) {
+          setSummary(`Error: ${friendlyError(data.error)}`, false, data.error);
+          return;
+        }
+        discoveredDashboards = data.dashboards;
+        renderDiscoveredDashboards();
+        setSummary(`${discoveredDashboards.length} dashboards found.`, true);
+      } catch (err) {
+        setSummary(`Error: ${friendlyError(err.message)}`, false, err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // Groups the discovered dashboards by menu, one collapsible group per menu with a
+    // tri-state checkbox that selects/deselects every dashboard in it.
+    function renderDiscoveredDashboards() {
+      const container = document.getElementById('bulk-discovered-rows');
+      container.innerHTML = '';
+      document.getElementById('bulk-discovered-search').value = '';
+
+      const groups = new Map();
+      discoveredDashboards.forEach((d, i) => {
+        const menu = d.menu || '(No menu)';
+        if (!groups.has(menu)) groups.set(menu, []);
+        groups.get(menu).push(i);
+      });
+
+      groups.forEach((indexes, menu) => {
+        const group = document.createElement('details');
+        group.className = 'group';
+        group.innerHTML = `
+          <summary class="flex items-center gap-3 px-3 py-2 bg-gray-50 cursor-pointer select-none hover:bg-gray-100 list-none [&::-webkit-details-marker]:hidden">
+            <span class="text-gray-500 text-xs transition-transform group-open:rotate-90" title="Expand / collapse">&#9654;</span>
+            <label class="flex items-center gap-3 text-sm font-semibold text-gray-700 cursor-pointer">
+              <input type="checkbox" checked class="disc-group rounded border-gray-300">
+              <span>${escapeHtml(menu)}</span>
+            </label>
+            <span class="flex-1 self-stretch"></span>
+            <span class="disc-count text-xs text-gray-500"></span>
+          </summary>
+          <div class="divide-y divide-gray-100">
+            ${indexes.map(i => `
+              <label class="flex items-center gap-3 pl-9 pr-3 py-2 text-sm text-gray-700 hover:bg-gray-50 cursor-pointer">
+                <input type="checkbox" checked data-index="${i}" class="disc-item rounded border-gray-300">
+                <span class="flex-1 font-medium">${escapeHtml(discoveredDashboards[i].title || '(untitled)')}</span>
+                <span class="text-gray-400">pg=${discoveredDashboards[i].page_id}</span>
+              </label>`).join('')}
+          </div>
+        `;
+        group.querySelector('.disc-group').addEventListener('change', e => {
+          visibleDiscoveredItems(group).forEach(cb => { cb.checked = e.target.checked; });
+          syncDiscoveredSelection();
+        });
+        group.querySelectorAll('.disc-item').forEach(cb => cb.addEventListener('change', syncDiscoveredSelection));
+        container.appendChild(group);
+      });
+
+      syncDiscoveredSelection();
+      document.getElementById('bulk-discovered-section').classList.toggle('hidden', !discoveredDashboards.length);
+    }
+
+    // Items hidden by the filter box are not "visible"; Select all and the menu checkboxes only act on
+    // visible ones, so filtering then ticking Select all picks exactly the matches.
+    function visibleDiscoveredItems(root = document.getElementById('bulk-discovered-rows')) {
+      return Array.from(root.querySelectorAll('.disc-item')).filter(cb => !cb.closest('label').classList.contains('hidden'));
+    }
+
+    function toggleAllDiscovered(checked) {
+      visibleDiscoveredItems().forEach(cb => { cb.checked = checked; });
+      syncDiscoveredSelection();
+    }
+
+    // Shows only dashboards whose title, menu, or page ID contains the text, and opens the menus that have matches.
+    function filterDiscovered() {
+      const query = document.getElementById('bulk-discovered-search').value.trim().toLowerCase();
+      document.querySelectorAll('#bulk-discovered-rows details').forEach(group => {
+        let anyMatch = false;
+        group.querySelectorAll('.disc-item').forEach(cb => {
+          const d = discoveredDashboards[cb.dataset.index];
+          const match = !query || `${d.title || ''} ${d.menu || ''} ${d.page_id}`.toLowerCase().includes(query);
+          cb.closest('label').classList.toggle('hidden', !match);
+          anyMatch = anyMatch || match;
+        });
+        group.classList.toggle('hidden', !anyMatch);
+        if (query) group.open = anyMatch;
+      });
+      syncDiscoveredSelection();
+    }
+
+    function setAllDiscoveredGroupsOpen(open) {
+      document.querySelectorAll('#bulk-discovered-rows details').forEach(d => { d.open = open; });
+    }
+
+    // Refreshes every group checkbox (checked / unchecked / partial), its "n of m" count,
+    // the Select all checkbox, and the overall selected count from the current state of the
+    // dashboard checkboxes. While a filter is active the checkboxes reflect the visible items only.
+    function syncDiscoveredSelection() {
+      document.querySelectorAll('#bulk-discovered-rows details').forEach(group => {
+        const items = Array.from(group.querySelectorAll('.disc-item'));
+        const visible = visibleDiscoveredItems(group);
+        const checkedVisible = visible.filter(cb => cb.checked).length;
+        const box = group.querySelector('.disc-group');
+        box.checked = visible.length > 0 && checkedVisible === visible.length;
+        box.indeterminate = checkedVisible > 0 && checkedVisible < visible.length;
+        group.querySelector('.disc-count').textContent = `${items.filter(cb => cb.checked).length} of ${items.length} selected`;
+      });
+      const all = Array.from(document.querySelectorAll('#bulk-discovered-rows .disc-item'));
+      const visibleAll = visibleDiscoveredItems();
+      const checkedVisibleAll = visibleAll.filter(cb => cb.checked).length;
+      const selectAll = document.getElementById('bulk-discovered-select-all');
+      selectAll.checked = visibleAll.length > 0 && checkedVisibleAll === visibleAll.length;
+      selectAll.indeterminate = checkedVisibleAll > 0 && checkedVisibleAll < visibleAll.length;
+      const filtering = visibleAll.length !== all.length;
+      document.getElementById('bulk-discovered-select-all-label').textContent = filtering ? 'Select all matching' : 'Select all';
+      document.getElementById('bulk-discovered-count').textContent = all.length
+        ? `${all.filter(cb => cb.checked).length} of ${all.length} selected${filtering ? ` (${visibleAll.length} match)` : ''}`
+        : '';
+      updateStepper();
+    }
+
+    // Returns the row IDs of the dashboards currently ticked in the checklist, creating a
+    // status row for each one that doesn't have a row yet and dropping rows for dashboards
+    // that were since unticked (unless they already exported successfully and are staged).
+    function syncExportRowsToSelection() {
+      const selected = Array.from(document.querySelectorAll('#bulk-discovered-rows .disc-item:checked'))
+        .map(cb => discoveredDashboards[cb.dataset.index]);
+      const selectedIds = new Set(selected.map(d => String(d.page_id)));
+
+      for (const [rowId, row] of bulkExportRows) {
+        if (!selectedIds.has(row.pageId) && row.status !== 'success') {
+          bulkExportRows.delete(rowId);
+          const el = document.getElementById(`bulk-export-row-${rowId}`);
+          if (el) el.remove();
+        }
+      }
+
+      const rowIdByPageId = new Map(Array.from(bulkExportRows, ([rowId, row]) => [row.pageId, rowId]));
+      const rowIds = selected.map(d => {
+        const pageId = String(d.page_id);
+        if (rowIdByPageId.has(pageId)) return rowIdByPageId.get(pageId);
+        const rowId = ++bulkRowSeq;
+        bulkExportRows.set(rowId, { pageId, title: d.title || '(untitled)', status: 'idle', statusCode: null, xml: null, error: null, transferred: false });
+        renderBulkExportRow(rowId);
+        return rowId;
+      });
+
+      document.getElementById('bulk-export-section').classList.toggle('hidden', !bulkExportRows.size);
+      return rowIds;
     }
 
     function renderBulkExportRow(rowId) {
+      const exportRow = bulkExportRows.get(rowId);
       const row = document.createElement('div');
       row.id = `bulk-export-row-${rowId}`;
       row.dataset.rowId = String(rowId);
       row.className = 'flex items-center gap-3';
       row.innerHTML = `
-        <input id="bulk-export-row-${rowId}-url" type="text" placeholder="https://netops.example.com:8181/dashboard/content/index.html#/dashboard?pg=42"
-          oninput="onBulkExportRowUrlChange(${rowId})"
-          class="flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-        <span id="bulk-export-row-${rowId}-status" class="text-sm font-medium w-40 shrink-0"></span>
+        <span class="flex-1 text-sm font-medium text-gray-700">${escapeHtml(exportRow.title)}</span>
+        <span class="text-sm text-gray-400">pg=${escapeHtml(exportRow.pageId)}</span>
+        <span id="bulk-export-row-${rowId}-status" class="text-sm font-medium w-52 shrink-0"></span>
         <button id="bulk-export-row-${rowId}-retry-btn" onclick="bulkExportOne(${rowId})"
           class="hidden text-sm font-medium px-3 py-2 rounded border border-gray-300 text-gray-700 hover:bg-gray-50">
           Retry
-        </button>
-        <button onclick="removeBulkExportRow(${rowId})"
-          class="text-sm font-medium px-3 py-2 rounded border border-gray-300 text-gray-700 hover:bg-gray-50">
-          Remove
         </button>
       `;
       document.getElementById('bulk-export-rows').appendChild(row);
     }
 
-    function onBulkExportRowUrlChange(rowId) {
-      const row = bulkExportRows.get(rowId);
-      if (!row) return;
-      const raw = document.getElementById(`bulk-export-row-${rowId}-url`).value.trim();
-      row.url = raw;
-      const pgMatch = raw.match(/pg=([^&#]+)/);
-      row.pageId = pgMatch ? pgMatch[1] : '';
+    // --- Credential safeguards ---
+    // The Portal counts every failed login and blocks the client's IP after a few, so a batch
+    // with bad credentials must not keep sending requests: validate up front, and stop a batch
+    // at the first 401 (rejected) or empty 403 (blocked).
+
+    const PORTAL_PROBLEMS = {
+      unauthorized: 'The Portal rejected the credentials (401). Check the username and password or token.',
+      blocked: "The Portal blocked this request (403 with no message), probably after too many failed logins from this app's address. Wait for the block to expire, then try again.",
+    };
+
+    function isFatalKind(kind) {
+      return kind in PORTAL_PROBLEMS;
     }
 
-    function removeBulkExportRow(rowId) {
-      bulkExportRows.delete(rowId);
-      const el = document.getElementById(`bulk-export-row-${rowId}`);
-      if (el) el.remove();
-
-      for (const [importRowId, importRow] of bulkImportRows) {
-        if (importRow.sourceRowId === rowId) {
-          bulkImportRows.delete(importRowId);
-          const importEl = document.getElementById(`bulk-import-row-${importRowId}`);
-          if (importEl) importEl.remove();
-        }
+    // Returns a message if the credential fields for a server can't possibly work, else ''.
+    function credentialProblem(prefix) {
+      const authType = document.getElementById(`${prefix}-auth-type`).value;
+      if (authType === 'basic') {
+        if (!document.getElementById(`${prefix}-username`).value.trim()) return 'Enter the Basic authentication username.';
+        if (!document.getElementById(`${prefix}-password`).value) return 'Enter the Basic authentication password.';
+      } else if (authType === 'token' && !document.getElementById(`${prefix}-token`).value.trim()) {
+        return 'Enter the bearer token.';
       }
-      updateBulkImportAllButtonState();
+      return '';
+    }
+
+    const SUMMARY_TONES = { ok: 'text-emerald-600', bad: 'text-red-600', info: 'text-gray-500' };
+
+    // opts.transient marks a validation message ("Enter the password...") that is cleared as soon as
+    // the user edits anything; opts.detail is the raw text shown on hover.
+    function setSummary(el, text, tone, opts = {}) {
+      el.textContent = text;
+      el.title = opts.detail || '';
+      el.dataset.transient = opts.transient ? '1' : '';
+      el.className = `text-sm font-medium ${SUMMARY_TONES[tone]}`;
+    }
+
+    // The backend passes the raw `requests` exception text through; turn the common network failures
+    // into something an administrator can act on. Anything else is returned unchanged.
+    function friendlyError(raw) {
+      if (!/ConnectionPool|Failed to fetch/.test(raw)) return raw;
+      const hostPort = (raw.match(/host='([^']+)', port=(\d+)/) || []).slice(1).join(':');
+      const at = hostPort || 'the server';
+      if (/Failed to fetch/.test(raw)) return "Couldn't reach the Dashboard Manager itself. Check that it is still running.";
+      if (/CERTIFICATE_VERIFY_FAILED|SSLError/.test(raw)) return `The SSL certificate for ${at} isn't trusted. For a self-signed certificate you trust, tick Ignore SSL Verification.`;
+      if (/Connection refused/.test(raw)) return `Couldn't connect to ${at}: connection refused. Check the Portal URL and port.`;
+      if (/Name or service not known|Temporary failure in name resolution|nodename nor servname/.test(raw)) return `Couldn't find ${at}. Check the spelling of the Portal URL.`;
+      if (/timed out|Timeout/.test(raw)) return `${at} didn't respond in time. Check the address and port, and that nothing is blocking the connection.`;
+      if (/No route to host|Network is unreachable/.test(raw)) return `${at} can't be reached from this app. Check the network path.`;
+      return raw;
+    }
+
+    function setErrorSummary(el, raw) {
+      setSummary(el, `Error: ${friendlyError(raw)}`, 'bad', { detail: raw });
+    }
+
+    // One read-only request that says whether the server accepts the entered credentials.
+    async function testCredentials(prefix) {
+      const btn = document.getElementById(`${prefix}-test-creds-btn`);
+      const resultEl = document.getElementById(`${prefix}-test-creds-result`);
+
+      const url = document.getElementById(`${prefix}-url`).value.trim();
+      const problem = url ? credentialProblem(prefix) : 'Enter the Portal URL first.';
+      if (problem) return setSummary(resultEl, problem, 'bad', { transient: true });
+
+      btn.disabled = true;
+      setSummary(resultEl, 'Testing...', 'info');
+      try {
+        const res = await fetch('/api/test-credentials', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            url,
+            port: getBulkPort(prefix),
+            auth_type: document.getElementById(`${prefix}-auth-type`).value,
+            username: document.getElementById(`${prefix}-username`).value,
+            password: document.getElementById(`${prefix}-password`).value,
+            token: document.getElementById(`${prefix}-token`).value,
+            ignore_ssl: document.getElementById(`${prefix}-ignore-ssl`).checked,
+          }),
+        });
+        const data = await res.json();
+        if (data.error) setErrorSummary(resultEl, data.error);
+        else if (data.accepted) setSummary(resultEl, 'Credentials accepted.', 'ok');
+        else setSummary(resultEl, PORTAL_PROBLEMS[data.kind] || `Unexpected response from the Portal (${data.status_code}).`, 'bad');
+      } catch (err) {
+        setErrorSummary(resultEl, err.message);
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     async function bulkExportOne(rowId) {
@@ -503,7 +941,7 @@
       const retryBtn = document.getElementById(`bulk-export-row-${rowId}-retry-btn`);
       row.status = 'pending';
       statusEl.textContent = 'Exporting...';
-      statusEl.className = 'text-sm font-medium w-40 shrink-0 text-gray-500';
+      statusEl.className = 'text-sm font-medium w-52 shrink-0 text-gray-500';
       retryBtn.classList.add('hidden');
 
       const payload = {
@@ -528,8 +966,9 @@
         if (data.error) {
           row.status = 'error';
           row.error = data.error;
-          statusEl.textContent = `Error: ${data.error}`;
-          statusEl.className = 'text-sm font-medium w-40 shrink-0 text-red-600';
+          statusEl.textContent = `Error: ${friendlyError(data.error)}`;
+          statusEl.title = data.error;
+          statusEl.className = 'text-sm font-medium w-52 shrink-0 text-red-600';
           retryBtn.classList.remove('hidden');
           return;
         }
@@ -537,53 +976,114 @@
         const isSuccess = data.status_code >= 200 && data.status_code < 300;
         row.status = isSuccess ? 'success' : 'error';
         row.statusCode = data.status_code;
+        row.kind = data.kind;
         row.xml = isSuccess ? data.xml : null;
-        statusEl.textContent = `Status: ${data.status_code}`;
-        statusEl.className = `text-sm font-medium w-40 shrink-0 ${isSuccess ? 'text-emerald-600' : 'text-red-600'}`;
+        statusEl.textContent = isFatalKind(data.kind) ? `${data.status_code}: ${data.kind === 'blocked' ? 'blocked' : 'credentials rejected'}` : `Status: ${data.status_code}`;
+        statusEl.title = isFatalKind(data.kind) ? PORTAL_PROBLEMS[data.kind] : (isSuccess ? '' : data.xml);
+        statusEl.className = `text-sm font-medium w-52 shrink-0 ${isSuccess ? 'text-emerald-600' : 'text-red-600'}`;
         retryBtn.classList.toggle('hidden', isSuccess);
 
         if (isSuccess) transferAllToImport();
       } catch (err) {
         row.status = 'error';
         row.error = err.message;
-        statusEl.textContent = `Error: ${err.message}`;
-        statusEl.className = 'text-sm font-medium w-40 shrink-0 text-red-600';
+        statusEl.textContent = `Error: ${friendlyError(err.message)}`;
+        statusEl.title = err.message;
+        statusEl.className = 'text-sm font-medium w-52 shrink-0 text-red-600';
         retryBtn.classList.remove('hidden');
       }
     }
 
-    async function bulkExportAll() {
-      const btn = document.getElementById('bulk-export-all-btn');
+    // Exports every ticked dashboard that hasn't already exported successfully. Strictly one at
+    // a time: the Portal export endpoint returns another dashboard's XML under concurrent requests.
+    // Returns { rowIds, stopped } -- stopped is true if the batch was refused or cut short by a
+    // credential problem, so callers shouldn't carry on with a partial result.
+    async function exportSelectedDashboards() {
       const summaryEl = document.getElementById('bulk-export-summary');
-      const rowIds = Array.from(bulkExportRows.keys());
-      if (!rowIds.length) return;
-
-      btn.disabled = true;
-      let succeeded = 0;
-      for (let i = 0; i < rowIds.length; i++) {
-        await bulkExportOne(rowIds[i]);
-        if (bulkExportRows.get(rowIds[i]).status === 'success') succeeded++;
-        summaryEl.textContent = `Exported ${i + 1} of ${rowIds.length} (${succeeded} succeeded)`;
-        summaryEl.className = `text-sm font-medium ${succeeded === i + 1 ? 'text-emerald-600' : 'text-red-600'}`;
+      const rowIds = syncExportRowsToSelection();
+      if (!rowIds.length) {
+        setSummary(summaryEl, 'Select at least one dashboard first (use Load All Dashboards).', 'bad', { transient: true });
+        return { rowIds, stopped: true };
       }
-      summaryEl.textContent = succeeded === rowIds.length
-        ? `${succeeded} of ${rowIds.length} exported successfully.`
-        : `${succeeded} of ${rowIds.length} exported (${rowIds.length - succeeded} failed).`;
-      summaryEl.className = `text-sm font-medium ${succeeded === rowIds.length ? 'text-emerald-600' : 'text-red-600'}`;
-      btn.disabled = false;
+
+      const problem = credentialProblem('bulk-source');
+      if (problem) {
+        setSummary(summaryEl, `${problem} Nothing was sent to the Portal.`, 'bad', { transient: true });
+        return { rowIds, stopped: true };
+      }
+
+      const pending = rowIds.filter(rowId => bulkExportRows.get(rowId).status !== 'success');
+      let succeeded = rowIds.length - pending.length;
+      for (let i = 0; i < pending.length; i++) {
+        const row = bulkExportRows.get(pending[i]);
+        await bulkExportOne(pending[i]);
+        if (row.status === 'success') succeeded++;
+        if (isFatalKind(row.kind)) {
+          const skipped = pending.length - i - 1;
+          setSummary(summaryEl, `${PORTAL_PROBLEMS[row.kind]} Export stopped${skipped ? `; ${skipped} not attempted` : ''}.`, 'bad');
+          return { rowIds, stopped: true };
+        }
+        setSummary(summaryEl, `Exported ${succeeded} of ${rowIds.length}...`, 'info');
+      }
+      setSummary(
+        summaryEl,
+        succeeded === rowIds.length
+          ? `${succeeded} of ${rowIds.length} exported successfully.`
+          : `${succeeded} of ${rowIds.length} exported (${rowIds.length - succeeded} failed).`,
+        succeeded === rowIds.length ? 'ok' : 'bad',
+      );
+      return { rowIds, stopped: false };
     }
 
-    // Bundles every successfully-exported dashboard's XML into a single zip so the
-    // browser only needs one Save-As dialog, instead of one download per dashboard
-    // (which risks popup-blocker/multi-download prompts at higher row counts).
-    async function saveAllDashboardsToFile() {
-      const successRows = Array.from(bulkExportRows.entries()).filter(([, row]) => row.status === 'success');
-      if (!successRows.length) return;
+    async function bulkExportAll() {
+      const btns = ['bulk-export-all-btn', 'bulk-save-all-btn'].map(id => document.getElementById(id));
+      btns.forEach(btn => { btn.disabled = true; });
+      try {
+        await exportSelectedDashboards();
+      } finally {
+        btns.forEach(btn => { btn.disabled = false; });
+      }
+    }
 
+    // Exports the ticked dashboards (skipping any already exported), then bundles them into a
+    // single zip so the browser only needs one Save-As dialog, instead of one download per
+    // dashboard (which risks popup-blocker/multi-download prompts at higher row counts).
+    async function saveAllDashboardsToFile() {
+      const btns = ['bulk-export-all-btn', 'bulk-save-all-btn'].map(id => document.getElementById(id));
+      btns.forEach(btn => { btn.disabled = true; });
+      try {
+        const { rowIds, stopped } = await exportSelectedDashboards();
+        if (stopped) return;
+        const successRows = rowIds.map(rowId => [rowId, bulkExportRows.get(rowId)]).filter(([, row]) => row.status === 'success');
+        if (!successRows.length) return;
+        await downloadDashboardZip(successRows);
+      } finally {
+        btns.forEach(btn => { btn.disabled = false; });
+      }
+    }
+
+    async function downloadDashboardZip(successRows) {
       const zip = new JSZip();
-      successRows.forEach(([rowId, row]) => {
-        zip.file(`dashboard_${row.pageId || rowId}.xml`, row.xml);
+      const manifestEntries = successRows.map(([rowId, row]) => {
+        const id = row.pageId || rowId;
+        const tag = name => { const v = getXmlTag(row.xml, name); return v === '(not found)' ? null : v; };
+        const title = tag('dashboardTitle');
+        const slug = title ? title.replace(/[^\w.-]+/g, '_').replace(/^_+|_+$/g, '') : '';
+        const file = slug ? `${slug}_${id}.xml` : `dashboard_${id}.xml`;
+        zip.file(file, row.xml);
+        return {
+          pageId: row.pageId,
+          dashboardTitle: title,
+          menuItem: tag('menuItem'),
+          dashboardMenu: tag('dashboardMenu'),
+          file,
+        };
       });
+      zip.file('manifest.json', JSON.stringify({
+        source: document.getElementById('bulk-source-url').value.trim(),
+        exportedAt: new Date().toISOString(),
+        dashboards: manifestEntries,
+      }, null, 2));
 
       const blob = await zip.generateAsync({ type: 'blob' });
       const link = document.createElement('a');
@@ -593,10 +1093,40 @@
       URL.revokeObjectURL(link.href);
     }
 
+    // Import All only acts on dashboards that passed Test Import with their current values.
+    function importableRowIds() {
+      return Array.from(bulkImportRows).filter(([, r]) => r.testState === 'passed' && r.status !== 'success').map(([id]) => id);
+    }
+
+    // Import All unlocks once every dashboard has been tested (so none is imported blind) and at
+    // least one passed. Editing a dashboard or the target server sends it back to untested.
     function updateBulkImportAllButtonState() {
-      const hasRows = bulkImportRows.size > 0;
-      document.getElementById('bulk-import-all-btn').disabled = !hasRows;
-      document.getElementById('bulk-test-import-btn').disabled = !hasRows;
+      const rows = Array.from(bulkImportRows.values());
+      const untested = rows.some(r => r.testState === 'untested' && r.status !== 'success');
+      const unlocked = importableRowIds().length > 0 && !untested;
+      const importBtn = document.getElementById('bulk-import-all-btn');
+      importBtn.disabled = !unlocked;
+      importBtn.title = unlocked ? '' : 'Run Test Import first. Import All unlocks once every dashboard has been tested and at least one passed.';
+      document.getElementById('bulk-test-import-btn').disabled = !rows.length;
+      document.getElementById('bulk-import-hint').classList.toggle('hidden', !untested);
+      updateStepper();
+    }
+
+    // Sends every dashboard back to untested (and clears its old test result) -- used when the
+    // target server settings change, since earlier results were for a different target.
+    function invalidateTestResults() {
+      for (const [rowId, row] of bulkImportRows) clearTestResult(rowId, row);
+      updateBulkImportAllButtonState();
+    }
+
+    function clearTestResult(rowId, row) {
+      row.testState = 'untested';
+      const statusEl = document.getElementById(`bulk-import-row-${rowId}-test-status`);
+      statusEl.textContent = '';
+      statusEl.title = '';
+      const bodyEl = document.getElementById(`bulk-import-row-${rowId}-test-response-body`);
+      bodyEl.classList.add('hidden');
+      bodyEl.textContent = '';
     }
 
     // Lets a previously-exported (or otherwise obtained) dashboard XML file be staged
@@ -619,32 +1149,32 @@
         } catch (err) {
           // Keep the raw text if formatting fails.
         }
-        addBulkImportRow(null, formatted);
+        addBulkImportRow(formatted);
       }
     }
 
     function transferAllToImport() {
       for (const [rowId, row] of bulkExportRows) {
         if (row.status === 'success' && !row.transferred) {
-          addBulkImportRow(rowId, row.xml);
+          addBulkImportRow(row.xml);
           row.transferred = true;
         }
       }
     }
 
-    function addBulkImportRow(sourceRowId, xml) {
+    function addBulkImportRow(xml) {
       const rowId = ++bulkRowSeq;
       const menu = getXmlTag(xml, 'dashboardMenu');
       const menuItem = getXmlTag(xml, 'menuItem');
       const title = getXmlTag(xml, 'dashboardTitle');
 
       bulkImportRows.set(rowId, {
-        sourceRowId,
         xmlBase: xml,
         xmlPayload: xml,
         menu: menu === '(not found)' ? '' : menu,
         menuItem: menuItem === '(not found)' ? '' : menuItem,
         title: title === '(not found)' ? '' : title,
+        testState: 'untested',
         status: 'idle',
         statusCode: null,
         responseBody: null,
@@ -696,7 +1226,11 @@
                 class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
           </div>
-          <pre id="bulk-import-row-${rowId}-preview" class="whitespace-pre-wrap font-mono text-xs bg-gray-50 border border-gray-300 rounded p-4 max-h-96 overflow-auto"></pre>
+          <button id="bulk-import-row-${rowId}-preview-toggle" type="button" onclick="toggleBulkImportPreview(${rowId})"
+            class="text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline">
+            Show XML preview
+          </button>
+          <pre id="bulk-import-row-${rowId}-preview" class="hidden whitespace-pre-wrap font-mono text-xs bg-gray-50 border border-gray-300 rounded p-4 max-h-96 overflow-auto"></pre>
           <span id="bulk-import-row-${rowId}-test-status" class="block text-sm font-medium"></span>
           <pre id="bulk-import-row-${rowId}-test-response-body" class="hidden whitespace-pre-wrap font-mono text-xs bg-red-50 border border-red-200 text-red-800 rounded p-4 max-h-64 overflow-auto"></pre>
           <button id="bulk-import-row-${rowId}-retry-btn" onclick="bulkImportOne(${rowId})"
@@ -712,7 +1246,28 @@
       document.getElementById(`bulk-import-row-${rowId}-menu-item-input`).value = data.menuItem;
       document.getElementById(`bulk-import-row-${rowId}-title-input`).value = data.title;
       document.getElementById(`bulk-import-row-${rowId}-heading`).textContent = data.title || '(untitled dashboard)';
-      document.getElementById(`bulk-import-row-${rowId}-preview`).innerHTML = highlightXml(data.xmlPayload);
+    }
+
+    // The highlighted preview is by far the most expensive part of a card (one page element per tag,
+    // bracket and attribute -- ~240,000 for a 42-dashboard export), so it is only built while the
+    // card's preview is open and torn down when it's closed. Keeping the page small is what keeps
+    // expanding/collapsing cards and typing in the fields responsive.
+    // Only the first part of a very large dashboard is shown; the full XML is still what gets imported.
+    const PREVIEW_LIMIT = 50000;
+
+    function previewHtml(xml) {
+      if (xml.length <= PREVIEW_LIMIT) return highlightXml(xml);
+      return highlightXml(xml.slice(0, PREVIEW_LIMIT)) +
+        `\n<span class="text-gray-500 italic">... preview truncated (showing ${PREVIEW_LIMIT / 1000} KB of ${Math.round(xml.length / 1000)} KB); the full XML is what gets imported.</span>`;
+    }
+
+    function toggleBulkImportPreview(rowId) {
+      const data = bulkImportRows.get(rowId);
+      const pre = document.getElementById(`bulk-import-row-${rowId}-preview`);
+      const show = pre.classList.contains('hidden');
+      pre.innerHTML = show ? previewHtml(data.xmlPayload) : '';
+      pre.classList.toggle('hidden', !show);
+      document.getElementById(`bulk-import-row-${rowId}-preview-toggle`).textContent = show ? 'Hide XML preview' : 'Show XML preview';
     }
 
     function toggleBulkImportRow(rowId) {
@@ -736,8 +1291,7 @@
       }
     }
 
-    // Fires on blur (onchange), not per keystroke -- re-rendering highlighted XML per
-    // keystroke is expensive, more so here since it would be repeated across every row.
+    // Fires on blur (onchange), not per keystroke. The preview is only re-rendered if it's open.
     function onBulkImportMetadataInput(rowId) {
       const data = bulkImportRows.get(rowId);
       if (!data) return;
@@ -754,8 +1308,11 @@
         'dashboardTitle', data.title
       );
 
-      document.getElementById(`bulk-import-row-${rowId}-preview`).innerHTML = highlightXml(data.xmlPayload);
+      const pre = document.getElementById(`bulk-import-row-${rowId}-preview`);
+      if (!pre.classList.contains('hidden')) pre.innerHTML = previewHtml(data.xmlPayload);
       document.getElementById(`bulk-import-row-${rowId}-heading`).textContent = data.title || '(untitled dashboard)';
+      clearTestResult(rowId, data);
+      updateBulkImportAllButtonState();
     }
 
     function copyMenuToAll(rowId) {
@@ -782,6 +1339,9 @@
       const testStatusEl = document.getElementById(`bulk-import-row-${rowId}-test-status`);
       const testBodyEl = document.getElementById(`bulk-import-row-${rowId}-test-response-body`);
 
+      data.lastKind = null;
+      data.testState = 'untested';
+      testStatusEl.title = '';
       testStatusEl.textContent = 'Testing...';
       testStatusEl.className = 'block text-sm font-medium text-gray-500';
       testBodyEl.classList.add('hidden');
@@ -807,13 +1367,19 @@
         const result = await res.json();
 
         if (result.error) {
-          testStatusEl.textContent = `Error: ${result.error}`;
+          testStatusEl.textContent = `Error: ${friendlyError(result.error)}`;
+          testStatusEl.title = result.error;
           testStatusEl.className = 'block text-sm font-medium text-red-600';
+          data.testState = 'failed';
           return false;
         }
 
         const isSuccess = result.status_code >= 200 && result.status_code < 300;
-        testStatusEl.textContent = `Test: ${result.status_code} ${result.reason || ''}`.trim();
+        data.testState = isSuccess ? 'passed' : 'failed';
+        data.lastKind = result.kind;
+        testStatusEl.textContent = isFatalKind(result.kind)
+          ? `Test: ${result.status_code} - ${PORTAL_PROBLEMS[result.kind]}`
+          : `Test: ${result.status_code} ${result.reason || ''}`.trim();
         testStatusEl.className = `block text-sm font-medium ${isSuccess ? 'text-emerald-600' : 'text-red-600'}`;
 
         if (!isSuccess && result.response_body) {
@@ -822,8 +1388,10 @@
         }
         return isSuccess;
       } catch (err) {
-        testStatusEl.textContent = `Error: ${err.message}`;
+        testStatusEl.textContent = `Error: ${friendlyError(err.message)}`;
+        testStatusEl.title = err.message;
         testStatusEl.className = 'block text-sm font-medium text-red-600';
+        data.testState = 'failed';
         return false;
       }
     }
@@ -834,18 +1402,30 @@
       const rowIds = Array.from(bulkImportRows.keys());
       if (!rowIds.length) return;
 
+      const problem = credentialProblem('bulk-target');
+      if (problem) return setSummary(summaryEl, `${problem} Nothing was sent to the Portal.`, 'bad', { transient: true });
+
       btn.disabled = true;
       let succeeded = 0;
       for (let i = 0; i < rowIds.length; i++) {
         if (await bulkTestImportOne(rowIds[i])) succeeded++;
-        summaryEl.textContent = `Tested ${i + 1} of ${rowIds.length} (${succeeded} passed)`;
-        summaryEl.className = `text-sm font-medium ${succeeded === i + 1 ? 'text-emerald-600' : 'text-red-600'}`;
+        const kind = bulkImportRows.get(rowIds[i]).lastKind;
+        if (isFatalKind(kind)) {
+          const skipped = rowIds.length - i - 1;
+          setSummary(summaryEl, `${PORTAL_PROBLEMS[kind]} Test stopped${skipped ? `; ${skipped} not attempted` : ''}.`, 'bad');
+          updateBulkImportAllButtonState();
+          return;
+        }
+        setSummary(summaryEl, `Tested ${i + 1} of ${rowIds.length} (${succeeded} passed)`, succeeded === i + 1 ? 'ok' : 'bad');
       }
-      summaryEl.textContent = succeeded === rowIds.length
-        ? `${succeeded} of ${rowIds.length} passed validation.`
-        : `${succeeded} of ${rowIds.length} passed validation (${rowIds.length - succeeded} would fail).`;
-      summaryEl.className = `text-sm font-medium ${succeeded === rowIds.length ? 'text-emerald-600' : 'text-red-600'}`;
-      btn.disabled = false;
+      setSummary(
+        summaryEl,
+        succeeded === rowIds.length
+          ? `${succeeded} of ${rowIds.length} passed validation.`
+          : `${succeeded} of ${rowIds.length} passed validation (${rowIds.length - succeeded} would fail and will be skipped by Import All).`,
+        succeeded === rowIds.length ? 'ok' : 'bad',
+      );
+      updateBulkImportAllButtonState();
     }
 
     async function bulkImportOne(rowId) {
@@ -857,6 +1437,7 @@
       const bodyEl = document.getElementById(`bulk-import-row-${rowId}-response-body`);
 
       data.status = 'pending';
+      data.lastKind = null;
       statusEl.textContent = 'Importing...';
       statusEl.className = 'text-sm font-medium text-gray-500';
       retryBtn.classList.add('hidden');
@@ -884,7 +1465,8 @@
 
         if (result.error) {
           data.status = 'error';
-          statusEl.textContent = `Error: ${result.error}`;
+          statusEl.textContent = `Error: ${friendlyError(result.error)}`;
+          statusEl.title = result.error;
           statusEl.className = 'text-sm font-medium text-red-600';
           retryBtn.classList.remove('hidden');
           return;
@@ -893,8 +1475,11 @@
         const isSuccess = result.status_code >= 200 && result.status_code < 300;
         data.status = isSuccess ? 'success' : 'error';
         data.statusCode = result.status_code;
+        data.lastKind = result.kind;
         data.responseBody = result.response_body;
-        statusEl.textContent = `Status: ${result.status_code} ${result.reason || ''}`.trim();
+        statusEl.textContent = isFatalKind(result.kind)
+          ? `Status: ${result.status_code} - ${PORTAL_PROBLEMS[result.kind]}`
+          : `Status: ${result.status_code} ${result.reason || ''}`.trim();
         statusEl.className = `text-sm font-medium ${isSuccess ? 'text-emerald-600' : 'text-red-600'}`;
         retryBtn.classList.toggle('hidden', isSuccess);
 
@@ -904,38 +1489,160 @@
         }
       } catch (err) {
         data.status = 'error';
-        statusEl.textContent = `Error: ${err.message}`;
+        statusEl.textContent = `Error: ${friendlyError(err.message)}`;
+        statusEl.title = err.message;
         statusEl.className = 'text-sm font-medium text-red-600';
         retryBtn.classList.remove('hidden');
       }
     }
 
+    // Imports only the dashboards that passed Test Import and haven't already been imported;
+    // the rest are left in place (marked as skipped) so they can be fixed and tested again.
     async function bulkImportAll() {
       const btn = document.getElementById('bulk-import-all-btn');
       const summaryEl = document.getElementById('bulk-import-summary');
-      const rowIds = Array.from(bulkImportRows.keys());
+      const rowIds = importableRowIds();
       if (!rowIds.length) return;
+
+      const problem = credentialProblem('bulk-target');
+      if (problem) return setSummary(summaryEl, `${problem} Nothing was sent to the Portal.`, 'bad', { transient: true });
+
+      let notImported = 0;
+      for (const [rowId, row] of bulkImportRows) {
+        if (rowIds.includes(rowId) || row.status === 'success') continue;
+        notImported++;
+        const statusEl = document.getElementById(`bulk-import-row-${rowId}-status`);
+        statusEl.textContent = 'Skipped (failed Test Import)';
+        statusEl.className = 'text-sm font-medium text-gray-500';
+      }
+      const skipNote = notImported ? ` ${notImported} skipped (failed Test Import).` : '';
 
       btn.disabled = true;
       let succeeded = 0;
       for (let i = 0; i < rowIds.length; i++) {
         await bulkImportOne(rowIds[i]);
-        if (bulkImportRows.get(rowIds[i]).status === 'success') succeeded++;
-        summaryEl.textContent = `Imported ${i + 1} of ${rowIds.length} (${succeeded} succeeded)`;
-        summaryEl.className = `text-sm font-medium ${succeeded === i + 1 ? 'text-emerald-600' : 'text-red-600'}`;
+        const importRow = bulkImportRows.get(rowIds[i]);
+        if (importRow.status === 'success') succeeded++;
+        if (isFatalKind(importRow.lastKind)) {
+          const skipped = rowIds.length - i - 1;
+          setSummary(summaryEl, `${PORTAL_PROBLEMS[importRow.lastKind]} Import stopped${skipped ? `; ${skipped} not attempted` : ''}.`, 'bad');
+          updateBulkImportAllButtonState();
+          return;
+        }
+        setSummary(summaryEl, `Imported ${i + 1} of ${rowIds.length} (${succeeded} succeeded)`, succeeded === i + 1 ? 'ok' : 'bad');
       }
-      summaryEl.textContent = succeeded === rowIds.length
-        ? `${succeeded} of ${rowIds.length} imported successfully.`
-        : `${succeeded} of ${rowIds.length} imported (${rowIds.length - succeeded} failed).`;
-      summaryEl.className = `text-sm font-medium ${succeeded === rowIds.length ? 'text-emerald-600' : 'text-red-600'}`;
-      btn.disabled = false;
+      setSummary(
+        summaryEl,
+        (succeeded === rowIds.length
+          ? `${succeeded} of ${rowIds.length} imported successfully.`
+          : `${succeeded} of ${rowIds.length} imported (${rowIds.length - succeeded} failed).`) + skipNote,
+        succeeded === rowIds.length && !notImported ? 'ok' : 'bad',
+      );
       updateBulkImportAllButtonState();
     }
 
+    // Highlights where the user is in the workflow: done steps are ticked, the first unfinished
+    // step is the current one. Steps are derived from page state, not enforced.
+    function updateStepper() {
+      const rows = Array.from(bulkImportRows.values());
+      const staged = rows.length > 0;   // an uploaded file also stands in for steps 1 and 2
+      const done = [
+        discoveredDashboards.length > 0 || staged,
+        staged || (discoveredDashboards.length > 0 && !!document.querySelector('#bulk-discovered-rows .disc-item:checked')),
+        !!document.getElementById('bulk-target-url').value.trim(),
+        staged,
+        staged && rows.every(r => r.status === 'success'),
+      ];
+      const current = done.indexOf(false);
+      document.querySelectorAll('#stepper .step-link').forEach((link, i) => {
+        const badge = link.querySelector('.step-badge');
+        const state = done[i] ? 'done' : i === current ? 'current' : 'todo';
+        badge.textContent = state === 'done' ? '\u2713' : String(i + 1);
+        badge.className = 'step-badge w-6 h-6 rounded-full border text-xs font-semibold flex items-center justify-center ' + {
+          done: 'bg-emerald-600 border-emerald-600 text-white',
+          current: 'bg-[#376180] border-[#376180] text-white',
+          todo: 'border-gray-300 text-gray-500',
+        }[state];
+        link.classList.toggle('font-semibold', state === 'current');
+        if (state === 'current') link.setAttribute('aria-current', 'step'); else link.removeAttribute('aria-current');
+      });
+    }
+
+    // Connection settings are remembered in this browser so a refresh doesn't mean retyping them.
+    // Passwords and tokens are never stored -- only the fields below.
+    const REMEMBERED_FIELDS = [
+      ...['source', 'target'].flatMap(p => [`bulk-${p}-url`, `bulk-${p}-port-select`, `bulk-${p}-port-custom`, `bulk-${p}-auth-type`, `bulk-${p}-username`, `bulk-${p}-ignore-ssl`]),
+      'bulk-db-name', 'bulk-db-port', 'bulk-db-user', 'bulk-ssh-user', 'bulk-ssh-port',
+    ];
+    const REMEMBER_KEY = 'portalDashMgr.connection';
+
+    function saveConnectionSettings() {
+      const saved = {};
+      REMEMBERED_FIELDS.forEach(id => {
+        const el = document.getElementById(id);
+        saved[id] = el.type === 'checkbox' ? el.checked : el.value;
+      });
+      try { localStorage.setItem(REMEMBER_KEY, JSON.stringify(saved)); } catch (err) { /* storage unavailable: just don't remember */ }
+    }
+
+    function restoreConnectionSettings() {
+      let saved;
+      try { saved = JSON.parse(localStorage.getItem(REMEMBER_KEY) || 'null'); } catch (err) { return; }
+      if (!saved) return;
+      REMEMBERED_FIELDS.forEach(id => {
+        if (!(id in saved)) return;
+        const el = document.getElementById(id);
+        if (el.type === 'checkbox') el.checked = !!saved[id];
+        else if (el.tagName !== 'SELECT' || Array.from(el.options).some(o => o.value === saved[id])) el.value = saved[id];
+      });
+      if (document.getElementById('bulk-ssh-user').value) document.getElementById('bulk-ssh-details').open = true;
+    }
+
+    // Any edit in the form: remember the connection settings, drop messages that are now out of date
+    // (a credentials result for a server whose details just changed, "Enter the password..." prompts),
+    // and send tested dashboards back to untested if the target changed.
+    function onPanelEdit(e) {
+      const id = e.target.id || '';
+      const stale = id.startsWith('bulk-source-') ? 'bulk-source-test-creds-result'
+        : id.startsWith('bulk-target-') ? 'bulk-target-test-creds-result'
+        : /^bulk-(db|ssh)-/.test(id) ? 'bulk-db-test-result' : '';
+      if (stale) setSummary(document.getElementById(stale), '', 'info');
+      document.querySelectorAll('[data-transient="1"]').forEach(el => setSummary(el, '', 'info'));
+      if (REMEMBERED_FIELDS.includes(id)) saveConnectionSettings();
+      if (id.startsWith('bulk-target-')) invalidateTestResults();
+      updateStepper();
+    }
+    ['input', 'change'].forEach(type => document.getElementById('panel-bulk').addEventListener(type, onPanelEdit));
+
+    // Staged dashboards that haven't been imported live only in this page.
+    window.addEventListener('beforeunload', e => {
+      if (Array.from(bulkImportRows.values()).some(r => r.status !== 'success')) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    // On refresh or back/forward navigation the browser restores field values (the Authentication
+    // and Port dropdowns, the URL) without firing change events, which would leave the matching
+    // username/password/token/custom-port boxes hidden while the dropdown still says Basic/Token.
+    // Re-sync them on every page show.
+    window.addEventListener('pageshow', () => {
+      restoreConnectionSettings();
+      ['bulk-source', 'bulk-target'].forEach(prefix => {
+        onBulkAuthTypeChange(prefix);
+        onBulkPortSelectChange(prefix);
+      });
+      updateBulkImportAllButtonState();
+    });
+
     function resetBulkForm() {
+      const staged = bulkImportRows.size;
+      if ((staged || discoveredDashboards.length) &&
+          !confirm(`Reset will clear the loaded dashboard list${staged ? ` and the ${staged} dashboard${staged === 1 ? '' : 's'} staged for import, including any edits you made` : ''}. Anything not yet imported or saved to a file will be lost. Continue?`)) return;
       bulkExportRows.clear();
       bulkImportRows.clear();
       document.getElementById('bulk-export-rows').innerHTML = '';
+      document.getElementById('bulk-export-section').classList.add('hidden');
       document.getElementById('bulk-import-rows').innerHTML = '';
       document.getElementById('bulk-import-section').classList.add('hidden');
       document.getElementById('bulk-export-summary').textContent = '';
@@ -944,6 +1651,20 @@
       document.getElementById('bulk-import-summary').className = 'text-sm font-medium';
       document.getElementById('bulk-import-all-btn').disabled = true;
       document.getElementById('bulk-test-import-btn').disabled = true;
+      ['bulk-source', 'bulk-target'].forEach(prefix => {
+        document.getElementById(`${prefix}-test-creds-result`).textContent = '';
+      });
+
+      discoveredDashboards = [];
+      document.getElementById('bulk-discovered-rows').innerHTML = '';
+      document.getElementById('bulk-discovered-section').classList.add('hidden');
+      document.getElementById('bulk-load-summary').textContent = '';
+      document.getElementById('bulk-db-test-result').textContent = '';
+      if (!document.getElementById('bulk-keep-auth').checked) {
+        ['bulk-db-user', 'bulk-db-password', 'bulk-ssh-user', 'bulk-ssh-password'].forEach(id => {
+          document.getElementById(id).value = '';
+        });
+      }
 
       ['bulk-source', 'bulk-target'].forEach(prefix => {
         document.getElementById(`${prefix}-url`).value = '';
@@ -962,6 +1683,10 @@
 
         document.getElementById(`${prefix}-ignore-ssl`).checked = false;
       });
+      document.getElementById('bulk-discovered-search').value = '';
+      document.getElementById('bulk-discovered-count').textContent = '';
+      saveConnectionSettings();
+      updateBulkImportAllButtonState();
     }
   </script>
 
