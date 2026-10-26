@@ -363,5 +363,15 @@ def index():
     return render_template("index.html")
 
 
+@app.route("/app/url")
+def url_tab():
+    return render_template("url.html")
+
+
+@app.route("/app/database")
+def database_tab():
+    return render_template("database.html")
+
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=False)

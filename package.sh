@@ -28,6 +28,8 @@ FILES=(
   docker-compose.yml
   deploy.sh
   templates/index.html
+  templates/url.html
+  templates/database.html
   README.md
 )
 

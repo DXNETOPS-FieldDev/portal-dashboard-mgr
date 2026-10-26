@@ -115,7 +115,9 @@ The step-by-step version for administrators is in the [User Guide](USER_GUIDE.md
 
 ```
 app.py                  Flask app (~370 lines): routes, URL parsing, Portal calls, database access
-templates/index.html    The whole UI: HTML, Tailwind (CDN), plain JavaScript, and the in-app guide
+templates/index.html    Page shell: header and the URL / Database tabs; each tab is an iframe, so the two pages keep separate scripts and state
+templates/url.html      "URL" tab: HTML, Tailwind (CDN), plain JavaScript, and the in-app guide for the URL workflow
+templates/database.html "Database" tab: the same for the database-discovery workflow
 ```
 
 There is no build step, no frontend framework, and no server-side session or storage. Every request carries everything it needs (the connection details are re-sent by the browser each time).
@@ -264,7 +266,7 @@ A single page with plain JavaScript. State is kept in a few maps in the page, no
 Design points worth knowing before changing the page:
 
 - **The XML preview is built on demand.** Each staged card used to render its full XML as syntax-highlighted HTML, which for 42 dashboards was about 240,000 page elements and made expanding, collapsing and typing visibly slow (the Tailwind CDN script, which re-scans the page as it changes, roughly doubled the cost). The preview is now created only while its card's preview is open, discarded on close, re-rendered on edit only if open, and limited to the first 50 KB (one real dashboard is 411 KB). The import payload is never truncated. Measured on a 42-dashboard export: 240,794 → 1,949 page elements, export-and-stage 12.7 s → 1.5 s, expand-all 1,545 → 34 ms.
-- **Template-syntax collision.** `index.html` is served through Flask's template engine, so the JavaScript must never contain `{{` or `{%` (for example `${{ ... }}` inside a template literal). Use a named constant instead; such a sequence turns the whole page into a server error.
+- **Template-syntax collision.** `url.html`, `database.html` and `index.html` are served through Flask's template engine, so the JavaScript must never contain `{{` or `{%` (for example `${{ ... }}` inside a template literal). Use a named constant instead; such a sequence turns the whole page into a server error.
 - **Guarded loops.** `credentialProblem` (blank-credential check) and `isFatalKind` (stop on `unauthorized`/`blocked`) are shared by the export, test-import and import loops.
 - **Import is gated on Test Import.** Each staged dashboard has a `testState` (`untested`, `passed`, `failed`). `updateBulkImportAllButtonState` unlocks Import All only when none is untested and at least one passed; `importableRowIds` (passed and not yet imported) is what `bulkImportAll` actually sends. Editing a dashboard (`onBulkImportMetadataInput`) or any target-server field (`onPanelEdit` → `invalidateTestResults`) resets the state to `untested`.
 - **One edit listener.** `onPanelEdit` is attached to the form for `input` and `change`: it saves the remembered fields, clears results that went stale (a credentials result for a server whose fields just changed, and any message flagged `transient` through `setSummary`'s options), and refreshes the stepper.

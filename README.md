@@ -16,6 +16,7 @@ The full list, with tested versions and port tables, is in [TECHNICAL.md](TECHNI
 
 ## Features
 
+- Two tabs: **URL** (name each dashboard by pasting its Portal URL, or upload XML files; needs only a Portal login) and **Database** (list every dashboard on the source Portal and tick the ones to copy; needs a read-only database account). Each tab keeps its own settings and staged dashboards, and a refresh stays on the same tab
 - Shared source-server URL/port/auth/SSL settings: port is editable (dropdown: `8181`, `443`, or Custom), authentication supports None, Basic (username/password), or Token (bearer), with an optional "Ignore SSL Verification" for self-signed Portal certificates
 - "Export Selected" fetches every ticked dashboard sequentially, with a live status per row and an overall progress summary; failed rows can be retried individually via "Retry" without re-running the whole batch, and every successful export (from either) is automatically staged into a per-dashboard import editor
 - "Test Credentials" (on both the Source and Target server cards) makes one read-only request to check whether the server accepts the entered credentials
@@ -33,19 +34,21 @@ The full list, with tested versions and port tables, is in [TECHNICAL.md](TECHNI
 - "Import All" unlocks only after Test Import has run on every staged dashboard, and imports just the ones that passed (failed ones are marked skipped); editing a dashboard or the target server asks for a new test
 - Connection errors are translated into plain advice (e.g. "connection refused. Check the Portal URL and port") with the raw error on hover; validation messages clear as soon as you fix the field
 - Non-secret connection settings (addresses, ports, usernames, database and SSH user) are remembered in the browser across refreshes; passwords and tokens never are
-- "Documentation" button in the header opens a full in-app user guide (quick start, step-by-step workflow, how to create the read-only database account, authentication options, troubleshooting, and menu setup steps); small "i" info icons on the trickier fields (Authentication, Ignore SSL Verification, Dashboard Menu/Menu Item/Dashboard Title, Test Import) give a one-line explanation on hover
+- "Documentation" button in the header opens a full in-app user guide for the active tab (quick start, step-by-step workflow, how to create the read-only database account, authentication options, troubleshooting, and menu setup steps); small "i" info icons on the trickier fields (Authentication, Ignore SSL Verification, Dashboard Menu/Menu Item/Dashboard Title, Test Import) give a one-line explanation on hover
 
 ## Technical Stack
 
 - **Backend:** Python 3 / Flask, using `requests` for outbound HTTP calls, `lxml` for XML pretty-printing, `PyMySQL` to read the Portal database, and `paramiko` for the optional SSH tunnel
-- **Frontend:** Server-rendered HTML (`templates/index.html`) styled with Tailwind CSS (via CDN) and plain JavaScript (no build step, no frontend framework); JSZip (via CDN) bundles bulk-export downloads into a single zip
+- **Frontend:** Server-rendered HTML (`templates/index.html` is the tab shell; `url.html` and `database.html` are the two tab pages) styled with Tailwind CSS (via CDN) and plain JavaScript (no build step, no frontend framework); JSZip (via CDN) bundles bulk-export downloads into a single zip
 - **Packaging:** Docker, orchestrated with Docker Compose
 
 ## Project Structure
 
 ```
 app.py                  Flask app: routes, URL parsing, and Portal API proxy logic
-templates/index.html    Single-page UI (bulk export/import workflow)
+templates/index.html    Page shell: header and the URL / Database tabs (each tab is an iframe)
+templates/url.html      "URL" tab: export/import by dashboard URL (the original workflow)
+templates/database.html "Database" tab: discover dashboards from the Portal database, then export/import
 requirements.txt        Python dependencies
 Dockerfile              Container image definition
 docker-compose.yml      Local/deployment orchestration (host port configurable via $HOST_PORT, default 5000)

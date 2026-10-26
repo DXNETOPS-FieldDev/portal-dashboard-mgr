@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NetOps Portal Dashboard Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+        },
+      },
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+</head>
+<body class="font-sans bg-slate-50 min-h-screen">
+
+  <main class="max-w-4xl mx-auto mt-6 px-4">
+
+    <section id="panel-bulk" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-5">
+      <div class="border border-gray-200 rounded-lg p-4 space-y-4">
+        <h3 class="text-sm font-semibold text-gray-700">Source Server</h3>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Portal URL</label>
+          <input id="bulk-source-url" type="text" placeholder="https://netops.example.com:8181/"
+            oninput="autoFillPort(this.value, 'bulk-source-port-select', 'bulk-source-port-custom')"
+            onblur="trimServerUrlField(this)"
+            class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Port</label>
+          <select id="bulk-source-port-select" onchange="onBulkPortSelectChange('bulk-source')"
+            class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm">
+            <option value="8181">8181</option>
+            <option value="443">443</option>
+            <option value="custom">Custom</option>
+          </select>
+          <input id="bulk-source-port-custom" type="text" placeholder="Port number"
+            class="hidden mt-2 w-full border border-gray-300 rounded-md px-3 py-2 text-sm">
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Authentication <span class="inline-flex items-center justify-center w-4 h-4 rounded-full border border-gray-400 text-gray-500 text-[10px] font-bold align-middle cursor-help" title="None: no auth required. Basic: username and password. Token: bearer token sent in the Authorization header.">i</span></label>
+          <select id="bulk-source-auth-type" onchange="onBulkAuthTypeChange('bulk-source')"
+            class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm">
+            <option value="none">None</option>
+            <option value="basic">Basic</option>
+            <option value="token">Token</option>
+          </select>
+
+          <div id="bulk-source-auth-basic" class="hidden grid grid-cols-2 gap-4 mt-2">
+            <input id="bulk-source-username" type="text" placeholder="Username"
+              class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm">
+            <input id="bulk-source-password" type="password" placeholder="Password"
+              class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm">
+          </div>
+
+          <div id="bulk-source-auth-token" class="hidden mt-2">
+            <input id="bulk-source-token" type="text" placeholder="Bearer token"
+              class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm">
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 text-sm text-gray-700">
+          <input id="bulk-source-ignore-ssl" type="checkbox" class="rounded border-gray-300">
+          Ignore SSL Verification
+          <span class="inline-flex items-center justify-center w-4 h-4 rounded-full border border-gray-400 text-gray-500 text-[10px] font-bold cursor-help" title="Skips certificate checks for this server. Only enable this for servers you trust, such as internal servers using self-signed certificates.">i</span>
+        </label>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Dashboards to Export</label>
+        <div id="bulk-export-rows" class="space-y-2"></div>
+        <button onclick="addBulkExportRow()"
+          class="mt-2 text-sm font-medium px-4 py-2 rounded border border-gray-300 text-gray-700 hover:bg-gray-50">
+          + Add dashboard
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button id="bulk-export-all-btn" onclick="bulkExportAll()"
+          class="bg-white text-[#376180] text-sm font-medium px-4 py-2 rounded border border-[#376180] hover:bg-[#376180]/10 disabled:opacity-50 disabled:cursor-not-allowed">
+          Export All
+        </button>
+        <button id="bulk-save-all-btn" onclick="saveAllDashboardsToFile()"
+          class="bg-white text-emerald-700 text-sm font-medium px-4 py-2 rounded border border-emerald-700 hover:bg-emerald-50">
+          Save Dashboards to File
+        </button>
+        <button onclick="resetBulkForm()"
+          class="text-sm font-medium px-4 py-2 rounded border border-gray-300 text-gray-700 hover:bg-gray-50">
+          Reset
+        </button>
+        <label class="flex items-center gap-2 text-sm text-gray-700">
+          <input id="bulk-keep-auth" type="checkbox" class="rounded border-gray-300">
+          Keep authentication
+        </label>
+        <span id="bulk-export-summary" class="text-sm font-medium"></span>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <label class="text-sm font-medium px-4 py-2 rounded border border-gray-300 text-gray-700 hover:bg-gray-50 cursor-pointer">
+          Upload Dashboard XML
+          <input id="bulk-upload-input" type="file" accept=".xml,text/xml" multiple class="hidden" onchange="onBulkUploadFiles(event)">
+        </label>
+        <span class="text-sm text-gray-500">Add one or more previously-exported dashboard XML files</span>
+      </div>
+
+      <div id="bulk-import-section" class="hidden">
+        <div class="flex items-center justify-between mb-1">
+          <label class="block text-sm font-medium text-gray-700">Dashboards to Import</label>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="expandAllBulkImportRows()"
+              class="text-sm font-medium px-3 py-1 rounded border border-gray-300 text-gray-700 hover:bg-gray-50">
+              Expand All
+            </button>
+            <button type="button" onclick="collapseAllBulkImportRows()"
+              class="text-sm font-medium px-3 py-1 rounded border border-gray-300 text-gray-700 hover:bg-gray-50">
+              Collapse All
+            </button>
+          </div>
+        </div>
+        <div id="bulk-import-rows" class="space-y-3"></div>
+      </div>
+
+      <div class="border border-gray-200 rounded-lg p-4 space-y-4">
+        <h3 class="text-sm font-semibold text-gray-700">Target Server</h3>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Portal URL</label>
+          <input id="bulk-target-url" type="text" placeholder="https://netops.example.com:8181/"
+            oninput="autoFillPort(this.value, 'bulk-target-port-select', 'bulk-target-port-custom')"
+            onblur="trimServerUrlField(this)"
+            class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Port</label>
+          <select id="bulk-target-port-select" onchange="onBulkPortSelectChange('bulk-target')"
+            class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm">
+            <option value="8181">8181</option>
+            <option value="443">443</option>
+            <option value="custom">Custom</option>
+          </select>
+          <input id="bulk-target-port-custom" type="text" placeholder="Port number"
+            class="hidden mt-2 w-full border border-gray-300 rounded-md px-3 py-2 text-sm">
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Authentication <span class="inline-flex items-center justify-center w-4 h-4 rounded-full border border-gray-400 text-gray-500 text-[10px] font-bold align-middle cursor-help" title="None: no auth required. Basic: username and password. Token: bearer token sent in the Authorization header.">i</span></label>
+          <select id="bulk-target-auth-type" onchange="onBulkAuthTypeChange('bulk-target')"
+            class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm">
+            <option value="none">None</option>
+            <option value="basic">Basic</option>
+            <option value="token">Token</option>
+          </select>
+
+          <div id="bulk-target-auth-basic" class="hidden grid grid-cols-2 gap-4 mt-2">
+            <input id="bulk-target-username" type="text" placeholder="Username"
+              class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm">
+            <input id="bulk-target-password" type="password" placeholder="Password"
+              class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm">
+          </div>
+
+          <div id="bulk-target-auth-token" class="hidden mt-2">
+            <input id="bulk-target-token" type="text" placeholder="Bearer token"
+              class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm">
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 text-sm text-gray-700">
+          <input id="bulk-target-ignore-ssl" type="checkbox" class="rounded border-gray-300">
+          Ignore SSL Verification
+          <span class="inline-flex items-center justify-center w-4 h-4 rounded-full border border-gray-400 text-gray-500 text-[10px] font-bold cursor-help" title="Skips certificate checks for this server. Only enable this for servers you trust, such as internal servers using self-signed certificates.">i</span>
+        </label>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button id="bulk-test-import-btn" onclick="bulkTestImportAll()" disabled
+          title="Checks this batch against the target server for naming collisions without actually importing anything."
+          class="bg-white text-[#376180] text-sm font-medium px-4 py-2 rounded border border-[#376180] hover:bg-[#376180]/10 disabled:opacity-50 disabled:cursor-not-allowed">
+          Test Import
+        </button>
+        <button id="bulk-import-all-btn" onclick="bulkImportAll()" disabled
+          class="bg-white text-emerald-700 text-sm font-medium px-4 py-2 rounded border border-emerald-700 hover:bg-emerald-50 disabled:opacity-50 disabled:cursor-not-allowed">
+          Import All
+        </button>
+        <span id="bulk-import-summary" class="text-sm font-medium"></span>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="docs-overlay" onclick="closeDocs()" class="hidden fixed inset-0 bg-black/50 z-40"></div>
+
+  <aside id="docs-panel" class="hidden fixed top-0 right-0 h-full w-full max-w-2xl bg-white shadow-xl z-50 overflow-y-auto">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 sticky top-0 bg-white">
+      <h2 class="text-lg font-semibold">Documentation</h2>
+      <button onclick="closeDocs()" type="button" aria-label="Close documentation"
+        class="text-gray-500 hover:text-gray-800 text-2xl leading-none px-2">&times;</button>
+    </div>
+
+    <div class="px-6 py-6 text-sm text-gray-700 space-y-6">
+      <p>
+        This guide explains how to use the NetOps Portal Dashboard Manager to copy dashboards from one
+        DX NetOps Portal server to another. It's written for NetOps Portal administrators and designers
+        — no scripting or REST API knowledge required.
+      </p>
+
+      <nav class="border border-gray-200 rounded-lg p-4 space-y-1">
+        <p class="font-semibold text-gray-900 mb-2">On this page</p>
+        <a href="#docs-what" class="block text-blue-600 hover:underline">What This Tool Does</a>
+        <a href="#docs-before" class="block text-blue-600 hover:underline">Before You Start</a>
+        <a href="#docs-workflow" class="block text-blue-600 hover:underline">Step-by-Step Workflow</a>
+        <a href="#docs-auth" class="block text-blue-600 hover:underline">Authentication Options</a>
+        <a href="#docs-troubleshooting" class="block text-blue-600 hover:underline">Troubleshooting</a>
+      </nav>
+
+      <div>
+        <h3 id="docs-what" class="text-base font-semibold text-gray-900 mb-2">What This Tool Does</h3>
+        <p>
+          Copying a dashboard between two Portal servers (for example, dev to prod) normally means
+          hand-crafting authenticated API calls and manually editing the dashboard's XML to avoid naming
+          conflicts on the target server. This tool does that from a browser instead: you point it at a
+          source server to <span class="font-medium">export</span> one or more dashboards, review and
+          adjust a few fields per dashboard, then point it at a target server to
+          <span class="font-medium">import</span> them.
+        </p>
+        <p class="mt-2">
+          Along the way, you can also <span class="font-medium">download the exported dashboards to a
+          file</span> — a single <code>.zip</code> containing one XML file per dashboard — for
+          safe-keeping or backup, whether or not you go on to import them anywhere.
+        </p>
+        <p class="mt-2">You can use it for a single dashboard or a whole batch — the steps are the same either way.</p>
+        <p class="mt-2">This is the <span class="font-medium">URL</span> tab, where you name each dashboard by pasting its URL. To browse and tick from a list of <span class="font-medium">all</span> the dashboards on a server instead, use the <span class="font-medium">Database</span> tab (it needs a read-only database account on the Portal). Each tab keeps its own settings and staged dashboards, so switching between them loses nothing.</p>
+      </div>
+
+      <div>
+        <h3 id="docs-before" class="text-base font-semibold text-gray-900 mb-2">Before You Start</h3>
+        <p>You'll need:</p>
+        <ul class="list-disc list-inside space-y-1 mt-1">
+          <li><span class="font-medium">A NetOps Portal account with administrative or designer rights</span> on both the source and target servers.</li>
+          <li><span class="font-medium">The dashboard URL(s)</span> you want to copy, from the source server — copy these straight from your browser's address bar while viewing a dashboard in Portal.</li>
+          <li><span class="font-medium">Credentials</span> for both servers, if they require authentication.</li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 id="docs-workflow" class="text-base font-semibold text-gray-900 mb-2">Step-by-Step Workflow</h3>
+
+        <p class="font-semibold mt-3">1. Fill in the Source Server</p>
+        <p class="mt-1">At the top of the page, enter the connection details for the server you're exporting <span class="font-medium">from</span>: Portal URL, Port, Authentication, and Ignore SSL Verification if needed.</p>
+
+        <p class="font-semibold mt-3">2. Add the Dashboard(s) to Export</p>
+        <p class="mt-1">Click <span class="font-medium">+ Add dashboard</span> to add a row, then paste the full dashboard URL into it. The dashboard's ID is picked out of the URL automatically. Repeat for as many dashboards as you want in this batch, and use <span class="font-medium">Remove</span> to take one back out.</p>
+
+        <p class="font-semibold mt-3">3. Export</p>
+        <p class="mt-1">Click <span class="font-medium">Export All</span>. Each row shows its own status as it's fetched. If a row fails, fix it and click that row's <span class="font-medium">Retry</span> button — no need to re-run the whole batch. Every dashboard that exports successfully is automatically picked up by the next step.</p>
+        <p class="mt-1"><span class="font-medium">Save Dashboards to File</span> downloads everything exported so far as a single <code>dashboards.zip</code>, and <span class="font-medium">Reset</span> clears everything and starts over (check <span class="font-medium">Keep authentication</span> first if you want your login details to carry over).</p>
+        <p class="mt-2 border-l-4 border-gray-200 pl-3 italic">Already have the XML file? You don't need a Source Server or an export at all — click <span class="font-medium not-italic">Upload Dashboard XML</span> (just below the Export All row) and select one or more <code>.xml</code> files. They're staged exactly the same way an export would stage them.</p>
+
+        <p class="font-semibold mt-3">4. Review and Adjust Each Dashboard</p>
+        <p class="mt-1">Once at least one dashboard exports successfully, a <span class="font-medium">Dashboards to Import</span> section appears with one entry per dashboard. Click a title bar to expand or collapse it, or use <span class="font-medium">Expand All</span> / <span class="font-medium">Collapse All</span>.</p>
+        <p class="mt-1">Each dashboard has three editable fields: <span class="font-medium">Dashboard Menu</span> (the top-level menu group it will be filed under), <span class="font-medium">Menu Item</span> (which menu group it attaches to), and <span class="font-medium">Dashboard Title</span> (its display name).</p>
+        <p class="mt-1 italic">If a dashboard with the exact same title already exists on the target server, the import will fail with a naming collision — check the title (and menu placement) before importing, and rename it here if needed.</p>
+        <p class="mt-1"><span class="font-medium">Copy to all</span> (under Dashboard Menu) copies that dashboard's menu into every other staged dashboard's Dashboard Menu field. <span class="font-medium">Copy to Dashboard Title</span> (under Menu Item) copies that one dashboard's own Menu Item into its own Dashboard Title.</p>
+
+        <p class="font-semibold mt-3">5. Fill in the Target Server</p>
+        <p class="mt-1">Enter the connection details for the server you're importing <span class="font-medium">to</span> — the same fields as the Source Server.</p>
+
+        <p class="font-semibold mt-3">6. Test Import (Recommended)</p>
+        <p class="mt-1">Click <span class="font-medium">Test Import</span> to check every staged dashboard against the target server without actually importing anything — this catches naming collisions before you commit to the real import. Each dashboard shows its own result, with a summary of how many passed.</p>
+
+        <p class="font-semibold mt-3">7. Import</p>
+        <p class="mt-1">Click <span class="font-medium">Import All</span>. Each dashboard is sent one at a time, with its own status shown as it completes. If one fails, fix its fields and use its <span class="font-medium">Retry</span> button.</p>
+
+        <p class="font-semibold mt-3">8. Finish Up on the Target Server</p>
+        <p class="mt-1">Importing a dashboard does <span class="font-medium">not</span> automatically make it visible to users — it still needs to be added to a menu that a user role can see:</p>
+        <ol class="list-decimal list-inside space-y-1 mt-1">
+          <li>In NetOps Portal, go to Administration &gt; User Settings &gt; Menus and create (or reuse) a menu, adding your imported dashboard(s) to it.</li>
+          <li>Go to Administration &gt; User Settings &gt; Roles, edit the relevant role, and add that menu to it. This step is required — a menu isn't visible to anyone until it's assigned to their role.</li>
+        </ol>
+      </div>
+
+      <div>
+        <h3 id="docs-auth" class="text-base font-semibold text-gray-900 mb-2">Authentication Options</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border border-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="text-left font-semibold px-3 py-2 border-b border-gray-200">Option</th>
+                <th class="text-left font-semibold px-3 py-2 border-b border-gray-200">When to use it</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top font-medium">None</td><td class="px-3 py-2 border-b border-gray-200 align-top">The Portal server doesn't require authentication for this request.</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top font-medium">Basic</td><td class="px-3 py-2 border-b border-gray-200 align-top">Enter a username and password. Sent as standard HTTP Basic Auth.</td></tr>
+              <tr><td class="px-3 py-2 align-top font-medium">Token</td><td class="px-3 py-2 align-top">Enter a bearer token. Sent as an <code>Authorization: Bearer</code> header.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-2">Credentials are sent directly to the Portal server you specify and are never saved by this tool — they're cleared on reset unless you check <span class="font-medium">Keep authentication</span>, and they don't persist if you close the browser tab.</p>
+      </div>
+
+      <div>
+        <h3 id="docs-troubleshooting" class="text-base font-semibold text-gray-900 mb-2">Troubleshooting</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border border-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="text-left font-semibold px-3 py-2 border-b border-gray-200">Problem</th>
+                <th class="text-left font-semibold px-3 py-2 border-b border-gray-200">Likely cause / fix</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top">Export fails with a 404</td><td class="px-3 py-2 border-b border-gray-200 align-top">The dashboard may be an out-of-the-box system dashboard — this tool only supports custom dashboards. Confirm it was created manually in Portal.</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top">Import fails with a naming/title error</td><td class="px-3 py-2 border-b border-gray-200 align-top">A dashboard with that exact title (or menu placement) already exists on the target server. Rename it in the Dashboard Title field and try again, or run Test Import first to catch this before importing.</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top">"Certificate" or SSL-related errors</td><td class="px-3 py-2 border-b border-gray-200 align-top">The Portal server likely uses a self-signed certificate. If you trust the server, check Ignore SSL Verification for that server.</td></tr>
+              <tr><td class="px-3 py-2 border-b border-gray-200 align-top">Imported dashboard doesn't show up for anyone</td><td class="px-3 py-2 border-b border-gray-200 align-top">It imported successfully but hasn't been added to a menu/role yet — see Step 8 above.</td></tr>
+              <tr><td class="px-3 py-2 align-top">Authentication errors (401/403)</td><td class="px-3 py-2 align-top">Double check the Authentication type and credentials for that server, and confirm the account has administrative or designer rights in Portal.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    function openDocs() {
+      document.getElementById('docs-overlay').classList.remove('hidden');
+      document.getElementById('docs-panel').classList.remove('hidden');
+    }
+
+    function closeDocs() {
+      document.getElementById('docs-overlay').classList.add('hidden');
+      document.getElementById('docs-panel').classList.add('hidden');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDocs();
+    });
+
+    function autoFillPort(rawUrl, portSelectId, portCustomId) {
+      let parsedUrl;
+      try {
+        parsedUrl = new URL(rawUrl);
+      } catch (err) {
+        // Not a fully-qualified URL yet (e.g. still being typed) - skip port auto-fill.
+        return;
+      }
+
+      // The URL object returns an empty port when it matches the protocol's default (443/80) or is omitted.
+      const port = parsedUrl.port || (parsedUrl.protocol === 'https:' ? '443' : '80');
+
+      const select = document.getElementById(portSelectId);
+      const custom = document.getElementById(portCustomId);
+      const known = Array.from(select.options).some(o => o.value === port);
+      select.value = known ? port : 'custom';
+      custom.classList.toggle('hidden', known);
+      if (!known) custom.value = port;
+    }
+
+    // The Source/Target Server fields only need the base server URL. If a full
+    // dashboard URL (with a path, query, or hash) is pasted in, trim it down to
+    // just the origin once the user leaves the field, rather than fighting
+    // every keystroke while they're still typing/pasting.
+    function trimServerUrlField(input) {
+      let parsedUrl;
+      try {
+        parsedUrl = new URL(input.value.trim());
+      } catch (err) {
+        return;
+      }
+
+      const hasTail = (parsedUrl.pathname && parsedUrl.pathname !== '/') || parsedUrl.search || parsedUrl.hash;
+      if (hasTail) input.value = `${parsedUrl.origin}/`;
+    }
+
+    function getPortValue(portSelectId, portCustomId) {
+      const select = document.getElementById(portSelectId);
+      return select.value === 'custom' ? document.getElementById(portCustomId).value : select.value;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightXml(xml) {
+      return escapeHtml(xml)
+        .replace(/([\w:.-]+)(=)(&quot;[^&]*?&quot;|"[^"]*")/g, '<span class="text-emerald-700">$1</span>$2<span class="text-amber-700">$3</span>')
+        .replace(/(&lt;\/?)([\w:.-]+)/g, '$1<span class="text-sky-700 font-semibold">$2</span>')
+        .replace(/(&lt;|\/?&gt;)/g, '<span class="text-gray-400">$1</span>');
+    }
+
+    // Replaces only the target tag's text content in place, leaving the rest of the
+    // XML text byte-for-byte untouched (no DOMParser/XMLSerializer round trip, which
+    // can silently drop the XML declaration or reformat tags the Portal server rejects).
+    function updateXmlTag(xmlText, tagName, newValue) {
+      const pattern = new RegExp(`(<${tagName}(?:\\s[^>]*)?>)([\\s\\S]*?)(</${tagName}>)`);
+      if (!pattern.test(xmlText)) return xmlText;
+      return xmlText.replace(pattern, (match, open, oldValue, close) => open + escapeHtml(newValue) + close);
+    }
+
+    function getXmlTag(xmlText, tag) {
+      const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+      if (doc.querySelector('parsererror')) return '(not found)';
+      const el = doc.getElementsByTagName(tag)[0];
+      return el && el.textContent.trim() ? el.textContent.trim() : '(not found)';
+    }
+
+    // --- Bulk Operations ---
+
+    let bulkRowSeq = 0;
+    const bulkExportRows = new Map();
+    const bulkImportRows = new Map();
+
+    function onBulkPortSelectChange(prefix) {
+      const isCustom = document.getElementById(`${prefix}-port-select`).value === 'custom';
+      document.getElementById(`${prefix}-port-custom`).classList.toggle('hidden', !isCustom);
+    }
+
+    function onBulkAuthTypeChange(prefix) {
+      const authType = document.getElementById(`${prefix}-auth-type`).value;
+      document.getElementById(`${prefix}-auth-basic`).classList.toggle('hidden', authType !== 'basic');
+      document.getElementById(`${prefix}-auth-token`).classList.toggle('hidden', authType !== 'token');
+    }
+
+    function getBulkPort(prefix) {
+      return getPortValue(`${prefix}-port-select`, `${prefix}-port-custom`);
+    }
+
+    function addBulkExportRow() {
+      const rowId = ++bulkRowSeq;
+      bulkExportRows.set(rowId, { url: '', pageId: '', status: 'idle', statusCode: null, xml: null, error: null, transferred: false });
+      renderBulkExportRow(rowId);
+    }
+
+    function renderBulkExportRow(rowId) {
+      const row = document.createElement('div');
+      row.id = `bulk-export-row-${rowId}`;
+      row.dataset.rowId = String(rowId);
+      row.className = 'flex items-center gap-3';
+      row.innerHTML = `
+        <input id="bulk-export-row-${rowId}-url" type="text" placeholder="https://netops.example.com:8181/dashboard/content/index.html#/dashboard?pg=42"
+          oninput="onBulkExportRowUrlChange(${rowId})"
+          class="flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <span id="bulk-export-row-${rowId}-status" class="text-sm font-medium w-40 shrink-0"></span>
+        <button id="bulk-export-row-${rowId}-retry-btn" onclick="bulkExportOne(${rowId})"
+          class="hidden text-sm font-medium px-3 py-2 rounded border border-gray-300 text-gray-700 hover:bg-gray-50">
+          Retry
+        </button>
+        <button onclick="removeBulkExportRow(${rowId})"
+          class="text-sm font-medium px-3 py-2 rounded border border-gray-300 text-gray-700 hover:bg-gray-50">
+          Remove
+        </button>
+      `;
+      document.getElementById('bulk-export-rows').appendChild(row);
+    }
+
+    function onBulkExportRowUrlChange(rowId) {
+      const row = bulkExportRows.get(rowId);
+      if (!row) return;
+      const raw = document.getElementById(`bulk-export-row-${rowId}-url`).value.trim();
+      row.url = raw;
+      const pgMatch = raw.match(/pg=([^&#]+)/);
+      row.pageId = pgMatch ? pgMatch[1] : '';
+    }
+
+    function removeBulkExportRow(rowId) {
+      bulkExportRows.delete(rowId);
+      const el = document.getElementById(`bulk-export-row-${rowId}`);
+      if (el) el.remove();
+
+      for (const [importRowId, importRow] of bulkImportRows) {
+        if (importRow.sourceRowId === rowId) {
+          bulkImportRows.delete(importRowId);
+          const importEl = document.getElementById(`bulk-import-row-${importRowId}`);
+          if (importEl) importEl.remove();
+        }
+      }
+      updateBulkImportAllButtonState();
+    }
+
+    async function bulkExportOne(rowId) {
+      const row = bulkExportRows.get(rowId);
+      if (!row) return;
+
+      const statusEl = document.getElementById(`bulk-export-row-${rowId}-status`);
+      const retryBtn = document.getElementById(`bulk-export-row-${rowId}-retry-btn`);
+      row.status = 'pending';
+      statusEl.textContent = 'Exporting...';
+      statusEl.className = 'text-sm font-medium w-40 shrink-0 text-gray-500';
+      retryBtn.classList.add('hidden');
+
+      const payload = {
+        url: document.getElementById('bulk-source-url').value.trim(),
+        port: getBulkPort('bulk-source'),
+        page_id: row.pageId,
+        auth_type: document.getElementById('bulk-source-auth-type').value,
+        username: document.getElementById('bulk-source-username').value,
+        password: document.getElementById('bulk-source-password').value,
+        token: document.getElementById('bulk-source-token').value,
+        ignore_ssl: document.getElementById('bulk-source-ignore-ssl').checked,
+      };
+
+      try {
+        const res = await fetch('/api/export', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+
+        if (data.error) {
+          row.status = 'error';
+          row.error = data.error;
+          statusEl.textContent = `Error: ${data.error}`;
+          statusEl.className = 'text-sm font-medium w-40 shrink-0 text-red-600';
+          retryBtn.classList.remove('hidden');
+          return;
+        }
+
+        const isSuccess = data.status_code >= 200 && data.status_code < 300;
+        row.status = isSuccess ? 'success' : 'error';
+        row.statusCode = data.status_code;
+        row.xml = isSuccess ? data.xml : null;
+        statusEl.textContent = `Status: ${data.status_code}`;
+        statusEl.className = `text-sm font-medium w-40 shrink-0 ${isSuccess ? 'text-emerald-600' : 'text-red-600'}`;
+        retryBtn.classList.toggle('hidden', isSuccess);
+
+        if (isSuccess) transferAllToImport();
+      } catch (err) {
+        row.status = 'error';
+        row.error = err.message;
+        statusEl.textContent = `Error: ${err.message}`;
+        statusEl.className = 'text-sm font-medium w-40 shrink-0 text-red-600';
+        retryBtn.classList.remove('hidden');
+      }
+    }
+
+    async function bulkExportAll() {
+      const btn = document.getElementById('bulk-export-all-btn');
+      const summaryEl = document.getElementById('bulk-export-summary');
+      const rowIds = Array.from(bulkExportRows.keys());
+      if (!rowIds.length) return;
+
+      btn.disabled = true;
+      let succeeded = 0;
+      for (let i = 0; i < rowIds.length; i++) {
+        await bulkExportOne(rowIds[i]);
+        if (bulkExportRows.get(rowIds[i]).status === 'success') succeeded++;
+        summaryEl.textContent = `Exported ${i + 1} of ${rowIds.length} (${succeeded} succeeded)`;
+        summaryEl.className = `text-sm font-medium ${succeeded === i + 1 ? 'text-emerald-600' : 'text-red-600'}`;
+      }
+      summaryEl.textContent = succeeded === rowIds.length
+        ? `${succeeded} of ${rowIds.length} exported successfully.`
+        : `${succeeded} of ${rowIds.length} exported (${rowIds.length - succeeded} failed).`;
+      summaryEl.className = `text-sm font-medium ${succeeded === rowIds.length ? 'text-emerald-600' : 'text-red-600'}`;
+      btn.disabled = false;
+    }
+
+    // Bundles every successfully-exported dashboard's XML into a single zip so the
+    // browser only needs one Save-As dialog, instead of one download per dashboard
+    // (which risks popup-blocker/multi-download prompts at higher row counts).
+    async function saveAllDashboardsToFile() {
+      const successRows = Array.from(bulkExportRows.entries()).filter(([, row]) => row.status === 'success');
+      if (!successRows.length) return;
+
+      const zip = new JSZip();
+      successRows.forEach(([rowId, row]) => {
+        zip.file(`dashboard_${row.pageId || rowId}.xml`, row.xml);
+      });
+
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'dashboards.zip';
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    function updateBulkImportAllButtonState() {
+      const hasRows = bulkImportRows.size > 0;
+      document.getElementById('bulk-import-all-btn').disabled = !hasRows;
+      document.getElementById('bulk-test-import-btn').disabled = !hasRows;
+    }
+
+    // Lets a previously-exported (or otherwise obtained) dashboard XML file be staged
+    // for import directly, without needing to re-export it from a source server first.
+    async function onBulkUploadFiles(event) {
+      const files = Array.from(event.target.files || []);
+      event.target.value = ''; // allow re-selecting the same file(s) later
+
+      for (const file of files) {
+        const rawXml = await file.text();
+        let formatted = rawXml;
+        try {
+          const res = await fetch('/api/format-xml', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ xml: rawXml }),
+          });
+          const data = await res.json();
+          formatted = data.xml;
+        } catch (err) {
+          // Keep the raw text if formatting fails.
+        }
+        addBulkImportRow(null, formatted);
+      }
+    }
+
+    function transferAllToImport() {
+      for (const [rowId, row] of bulkExportRows) {
+        if (row.status === 'success' && !row.transferred) {
+          addBulkImportRow(rowId, row.xml);
+          row.transferred = true;
+        }
+      }
+    }
+
+    function addBulkImportRow(sourceRowId, xml) {
+      const rowId = ++bulkRowSeq;
+      const menu = getXmlTag(xml, 'dashboardMenu');
+      const menuItem = getXmlTag(xml, 'menuItem');
+      const title = getXmlTag(xml, 'dashboardTitle');
+
+      bulkImportRows.set(rowId, {
+        sourceRowId,
+        xmlBase: xml,
+        xmlPayload: xml,
+        menu: menu === '(not found)' ? '' : menu,
+        menuItem: menuItem === '(not found)' ? '' : menuItem,
+        title: title === '(not found)' ? '' : title,
+        status: 'idle',
+        statusCode: null,
+        responseBody: null,
+      });
+
+      document.getElementById('bulk-import-section').classList.remove('hidden');
+      renderBulkImportRow(rowId);
+      updateBulkImportAllButtonState();
+    }
+
+    function renderBulkImportRow(rowId) {
+      const data = bulkImportRows.get(rowId);
+      const row = document.createElement('div');
+      row.id = `bulk-import-row-${rowId}`;
+      row.dataset.rowId = String(rowId);
+      row.className = 'border border-gray-200 rounded-lg';
+      row.innerHTML = `
+        <button onclick="toggleBulkImportRow(${rowId})" type="button"
+          class="w-full flex justify-between items-center px-4 py-3 text-left font-medium text-gray-900">
+          <span id="bulk-import-row-${rowId}-heading"></span>
+          <span class="flex items-center gap-3">
+            <span id="bulk-import-row-${rowId}-status" class="text-sm font-medium"></span>
+            <span id="bulk-import-row-${rowId}-chevron">-</span>
+          </span>
+        </button>
+        <div id="bulk-import-row-${rowId}-body" class="px-4 pb-4 space-y-3 border-t border-gray-200 pt-3">
+          <div class="grid grid-cols-3 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Dashboard Menu <span class="inline-flex items-center justify-center w-4 h-4 rounded-full border border-gray-400 text-gray-500 text-[10px] font-bold align-middle cursor-help" title="The top-level menu group this dashboard will be filed under on the target server.">i</span></label>
+              <input id="bulk-import-row-${rowId}-menu-input" type="text" onchange="onBulkImportMetadataInput(${rowId})"
+                class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <button type="button" onclick="copyMenuToAll(${rowId})"
+                class="mt-1 text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline">
+                Copy to all
+              </button>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Menu Item <span class="inline-flex items-center justify-center w-4 h-4 rounded-full border border-gray-400 text-gray-500 text-[10px] font-bold align-middle cursor-help" title="The menu group this dashboard attaches to on the target server.">i</span></label>
+              <input id="bulk-import-row-${rowId}-menu-item-input" type="text" onchange="onBulkImportMetadataInput(${rowId})"
+                class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <button type="button" onclick="copyMenuItemToTitle(${rowId})"
+                class="mt-1 text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline">
+                Copy to Dashboard Title
+              </button>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Dashboard Title <span class="inline-flex items-center justify-center w-4 h-4 rounded-full border border-gray-400 text-gray-500 text-[10px] font-bold align-middle cursor-help" title="The display name of the imported dashboard. If a dashboard with this exact title already exists on the target server, the import will fail — rename it here to avoid a collision.">i</span></label>
+              <input id="bulk-import-row-${rowId}-title-input" type="text" onchange="onBulkImportMetadataInput(${rowId})"
+                class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+          </div>
+          <pre id="bulk-import-row-${rowId}-preview" class="whitespace-pre-wrap font-mono text-xs bg-gray-50 border border-gray-300 rounded p-4 max-h-96 overflow-auto"></pre>
+          <span id="bulk-import-row-${rowId}-test-status" class="block text-sm font-medium"></span>
+          <pre id="bulk-import-row-${rowId}-test-response-body" class="hidden whitespace-pre-wrap font-mono text-xs bg-red-50 border border-red-200 text-red-800 rounded p-4 max-h-64 overflow-auto"></pre>
+          <button id="bulk-import-row-${rowId}-retry-btn" onclick="bulkImportOne(${rowId})"
+            class="hidden text-sm font-medium px-3 py-2 rounded border border-gray-300 text-gray-700 hover:bg-gray-50">
+            Retry
+          </button>
+          <pre id="bulk-import-row-${rowId}-response-body" class="hidden whitespace-pre-wrap font-mono text-xs bg-red-50 border border-red-200 text-red-800 rounded p-4 max-h-64 overflow-auto"></pre>
+        </div>
+      `;
+      document.getElementById('bulk-import-rows').appendChild(row);
+
+      document.getElementById(`bulk-import-row-${rowId}-menu-input`).value = data.menu;
+      document.getElementById(`bulk-import-row-${rowId}-menu-item-input`).value = data.menuItem;
+      document.getElementById(`bulk-import-row-${rowId}-title-input`).value = data.title;
+      document.getElementById(`bulk-import-row-${rowId}-heading`).textContent = data.title || '(untitled dashboard)';
+      document.getElementById(`bulk-import-row-${rowId}-preview`).innerHTML = highlightXml(data.xmlPayload);
+    }
+
+    function toggleBulkImportRow(rowId) {
+      const body = document.getElementById(`bulk-import-row-${rowId}-body`);
+      const chevron = document.getElementById(`bulk-import-row-${rowId}-chevron`);
+      const isHidden = body.classList.toggle('hidden');
+      chevron.textContent = isHidden ? '+' : '-';
+    }
+
+    function expandAllBulkImportRows() {
+      for (const rowId of bulkImportRows.keys()) {
+        document.getElementById(`bulk-import-row-${rowId}-body`).classList.remove('hidden');
+        document.getElementById(`bulk-import-row-${rowId}-chevron`).textContent = '-';
+      }
+    }
+
+    function collapseAllBulkImportRows() {
+      for (const rowId of bulkImportRows.keys()) {
+        document.getElementById(`bulk-import-row-${rowId}-body`).classList.add('hidden');
+        document.getElementById(`bulk-import-row-${rowId}-chevron`).textContent = '+';
+      }
+    }
+
+    // Fires on blur (onchange), not per keystroke -- re-rendering highlighted XML per
+    // keystroke is expensive, more so here since it would be repeated across every row.
+    function onBulkImportMetadataInput(rowId) {
+      const data = bulkImportRows.get(rowId);
+      if (!data) return;
+
+      data.menu = document.getElementById(`bulk-import-row-${rowId}-menu-input`).value;
+      data.menuItem = document.getElementById(`bulk-import-row-${rowId}-menu-item-input`).value;
+      data.title = document.getElementById(`bulk-import-row-${rowId}-title-input`).value;
+
+      data.xmlPayload = updateXmlTag(
+        updateXmlTag(
+          updateXmlTag(data.xmlBase, 'dashboardMenu', data.menu),
+          'menuItem', data.menuItem
+        ),
+        'dashboardTitle', data.title
+      );
+
+      document.getElementById(`bulk-import-row-${rowId}-preview`).innerHTML = highlightXml(data.xmlPayload);
+      document.getElementById(`bulk-import-row-${rowId}-heading`).textContent = data.title || '(untitled dashboard)';
+    }
+
+    function copyMenuToAll(rowId) {
+      const value = document.getElementById(`bulk-import-row-${rowId}-menu-input`).value;
+      for (const otherId of bulkImportRows.keys()) {
+        if (otherId === rowId) continue;
+        document.getElementById(`bulk-import-row-${otherId}-menu-input`).value = value;
+        onBulkImportMetadataInput(otherId);
+      }
+    }
+
+    function copyMenuItemToTitle(rowId) {
+      const value = document.getElementById(`bulk-import-row-${rowId}-menu-item-input`).value;
+      document.getElementById(`bulk-import-row-${rowId}-title-input`).value = value;
+      onBulkImportMetadataInput(rowId);
+    }
+
+    // Posts to the Portal's dashboards/test/ endpoint, which checks for
+    // menuItem/dashboardTitle collisions without actually importing anything.
+    async function bulkTestImportOne(rowId) {
+      const data = bulkImportRows.get(rowId);
+      if (!data) return false;
+
+      const testStatusEl = document.getElementById(`bulk-import-row-${rowId}-test-status`);
+      const testBodyEl = document.getElementById(`bulk-import-row-${rowId}-test-response-body`);
+
+      testStatusEl.textContent = 'Testing...';
+      testStatusEl.className = 'block text-sm font-medium text-gray-500';
+      testBodyEl.classList.add('hidden');
+      testBodyEl.textContent = '';
+
+      const payload = {
+        url: document.getElementById('bulk-target-url').value.trim(),
+        port: getBulkPort('bulk-target'),
+        auth_type: document.getElementById('bulk-target-auth-type').value,
+        username: document.getElementById('bulk-target-username').value,
+        password: document.getElementById('bulk-target-password').value,
+        token: document.getElementById('bulk-target-token').value,
+        ignore_ssl: document.getElementById('bulk-target-ignore-ssl').checked,
+        xml: data.xmlPayload,
+      };
+
+      try {
+        const res = await fetch('/api/test-import', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const result = await res.json();
+
+        if (result.error) {
+          testStatusEl.textContent = `Error: ${result.error}`;
+          testStatusEl.className = 'block text-sm font-medium text-red-600';
+          return false;
+        }
+
+        const isSuccess = result.status_code >= 200 && result.status_code < 300;
+        testStatusEl.textContent = `Test: ${result.status_code} ${result.reason || ''}`.trim();
+        testStatusEl.className = `block text-sm font-medium ${isSuccess ? 'text-emerald-600' : 'text-red-600'}`;
+
+        if (!isSuccess && result.response_body) {
+          testBodyEl.textContent = result.response_body;
+          testBodyEl.classList.remove('hidden');
+        }
+        return isSuccess;
+      } catch (err) {
+        testStatusEl.textContent = `Error: ${err.message}`;
+        testStatusEl.className = 'block text-sm font-medium text-red-600';
+        return false;
+      }
+    }
+
+    async function bulkTestImportAll() {
+      const btn = document.getElementById('bulk-test-import-btn');
+      const summaryEl = document.getElementById('bulk-import-summary');
+      const rowIds = Array.from(bulkImportRows.keys());
+      if (!rowIds.length) return;
+
+      btn.disabled = true;
+      let succeeded = 0;
+      for (let i = 0; i < rowIds.length; i++) {
+        if (await bulkTestImportOne(rowIds[i])) succeeded++;
+        summaryEl.textContent = `Tested ${i + 1} of ${rowIds.length} (${succeeded} passed)`;
+        summaryEl.className = `text-sm font-medium ${succeeded === i + 1 ? 'text-emerald-600' : 'text-red-600'}`;
+      }
+      summaryEl.textContent = succeeded === rowIds.length
+        ? `${succeeded} of ${rowIds.length} passed validation.`
+        : `${succeeded} of ${rowIds.length} passed validation (${rowIds.length - succeeded} would fail).`;
+      summaryEl.className = `text-sm font-medium ${succeeded === rowIds.length ? 'text-emerald-600' : 'text-red-600'}`;
+      btn.disabled = false;
+    }
+
+    async function bulkImportOne(rowId) {
+      const data = bulkImportRows.get(rowId);
+      if (!data) return;
+
+      const statusEl = document.getElementById(`bulk-import-row-${rowId}-status`);
+      const retryBtn = document.getElementById(`bulk-import-row-${rowId}-retry-btn`);
+      const bodyEl = document.getElementById(`bulk-import-row-${rowId}-response-body`);
+
+      data.status = 'pending';
+      statusEl.textContent = 'Importing...';
+      statusEl.className = 'text-sm font-medium text-gray-500';
+      retryBtn.classList.add('hidden');
+      bodyEl.classList.add('hidden');
+      bodyEl.textContent = '';
+
+      const payload = {
+        url: document.getElementById('bulk-target-url').value.trim(),
+        port: getBulkPort('bulk-target'),
+        auth_type: document.getElementById('bulk-target-auth-type').value,
+        username: document.getElementById('bulk-target-username').value,
+        password: document.getElementById('bulk-target-password').value,
+        token: document.getElementById('bulk-target-token').value,
+        ignore_ssl: document.getElementById('bulk-target-ignore-ssl').checked,
+        xml: data.xmlPayload,
+      };
+
+      try {
+        const res = await fetch('/api/import', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const result = await res.json();
+
+        if (result.error) {
+          data.status = 'error';
+          statusEl.textContent = `Error: ${result.error}`;
+          statusEl.className = 'text-sm font-medium text-red-600';
+          retryBtn.classList.remove('hidden');
+          return;
+        }
+
+        const isSuccess = result.status_code >= 200 && result.status_code < 300;
+        data.status = isSuccess ? 'success' : 'error';
+        data.statusCode = result.status_code;
+        data.responseBody = result.response_body;
+        statusEl.textContent = `Status: ${result.status_code} ${result.reason || ''}`.trim();
+        statusEl.className = `text-sm font-medium ${isSuccess ? 'text-emerald-600' : 'text-red-600'}`;
+        retryBtn.classList.toggle('hidden', isSuccess);
+
+        if (!isSuccess && result.response_body) {
+          bodyEl.textContent = result.response_body;
+          bodyEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        data.status = 'error';
+        statusEl.textContent = `Error: ${err.message}`;
+        statusEl.className = 'text-sm font-medium text-red-600';
+        retryBtn.classList.remove('hidden');
+      }
+    }
+
+    async function bulkImportAll() {
+      const btn = document.getElementById('bulk-import-all-btn');
+      const summaryEl = document.getElementById('bulk-import-summary');
+      const rowIds = Array.from(bulkImportRows.keys());
+      if (!rowIds.length) return;
+
+      btn.disabled = true;
+      let succeeded = 0;
+      for (let i = 0; i < rowIds.length; i++) {
+        await bulkImportOne(rowIds[i]);
+        if (bulkImportRows.get(rowIds[i]).status === 'success') succeeded++;
+        summaryEl.textContent = `Imported ${i + 1} of ${rowIds.length} (${succeeded} succeeded)`;
+        summaryEl.className = `text-sm font-medium ${succeeded === i + 1 ? 'text-emerald-600' : 'text-red-600'}`;
+      }
+      summaryEl.textContent = succeeded === rowIds.length
+        ? `${succeeded} of ${rowIds.length} imported successfully.`
+        : `${succeeded} of ${rowIds.length} imported (${rowIds.length - succeeded} failed).`;
+      summaryEl.className = `text-sm font-medium ${succeeded === rowIds.length ? 'text-emerald-600' : 'text-red-600'}`;
+      btn.disabled = false;
+      updateBulkImportAllButtonState();
+    }
+
+    function resetBulkForm() {
+      bulkExportRows.clear();
+      bulkImportRows.clear();
+      document.getElementById('bulk-export-rows').innerHTML = '';
+      document.getElementById('bulk-import-rows').innerHTML = '';
+      document.getElementById('bulk-import-section').classList.add('hidden');
+      document.getElementById('bulk-export-summary').textContent = '';
+      document.getElementById('bulk-export-summary').className = 'text-sm font-medium';
+      document.getElementById('bulk-import-summary').textContent = '';
+      document.getElementById('bulk-import-summary').className = 'text-sm font-medium';
+      document.getElementById('bulk-import-all-btn').disabled = true;
+      document.getElementById('bulk-test-import-btn').disabled = true;
+
+      ['bulk-source', 'bulk-target'].forEach(prefix => {
+        document.getElementById(`${prefix}-url`).value = '';
+        document.getElementById(`${prefix}-port-select`).value = '8181';
+        document.getElementById(`${prefix}-port-custom`).value = '';
+        document.getElementById(`${prefix}-port-custom`).classList.add('hidden');
+
+        if (!document.getElementById('bulk-keep-auth').checked) {
+          document.getElementById(`${prefix}-auth-type`).value = 'none';
+          document.getElementById(`${prefix}-username`).value = '';
+          document.getElementById(`${prefix}-password`).value = '';
+          document.getElementById(`${prefix}-token`).value = '';
+          document.getElementById(`${prefix}-auth-basic`).classList.add('hidden');
+          document.getElementById(`${prefix}-auth-token`).classList.add('hidden');
+        }
+
+        document.getElementById(`${prefix}-ignore-ssl`).checked = false;
+      });
+    }
+  </script>
+
+</body>
+</html>

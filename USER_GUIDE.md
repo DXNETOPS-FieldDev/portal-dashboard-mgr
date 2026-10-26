@@ -1,8 +1,21 @@
 # NetOps Portal Dashboard Manager — User Guide
 
-*This content is shipped in the app itself — click **Documentation** in the header to view it there. This file is the editable source; when updating the instructions, update both this file and the corresponding section in `templates/index.html` (inside the `#docs-panel` element). For architecture, requirements, and internals, see [TECHNICAL.md](TECHNICAL.md).*
+*This content is shipped in the app itself — click **Documentation** in the header to view it there. This file is the editable source; when updating the instructions, update both this file and the corresponding section in `templates/database.html` (inside the `#docs-panel` element; the **URL** tab has its own guide in `templates/url.html`). The **Documentation** button in the header opens the guide for the tab you are on. For architecture, requirements, and internals, see [TECHNICAL.md](TECHNICAL.md).*
 
 This guide explains how to use the NetOps Portal Dashboard Manager to find the dashboards on a DX NetOps Portal server, save them to a file, and copy them to another Portal server. It's written for NetOps Portal administrators and designers — no scripting or REST API knowledge required.
+
+## Two Tabs: URL and Database
+
+The page has two tabs under the header. Both copy dashboards between Portal servers and finish the same way; they differ in how you choose the dashboards to export.
+
+| Tab | Choose dashboards by | Needs |
+| --- | --- | --- |
+| **URL** | Pasting each dashboard's URL (or uploading XML files you already have) | Only the Portal login |
+| **Database** | Ticking them in a list of **all** the dashboards on the source server | The Portal login plus a read-only MySQL account (optionally an SSH login) |
+
+Use **URL** for a handful of known dashboards, or if you can't get database access. Use **Database** to browse everything on a server or to copy a large batch. Each tab keeps its own settings and staged dashboards, so you can switch back and forth without losing anything, and a refresh returns you to the tab you were on. The **Documentation** button opens the guide for the tab you're on.
+
+The rest of this guide describes the **Database** tab. The **URL** tab is summarized in [Using the URL Tab](#using-the-url-tab), and its in-app guide has the full detail.
 
 ## What This Tool Does
 
@@ -125,6 +138,16 @@ Importing a dashboard does **not** automatically make it visible to users — it
 2. Go to **Administration > User Settings > Roles**, edit the relevant role, and add that menu to it. This step is required — a menu isn't visible to anyone until it's assigned to their role.
 
 Once saved, users with that role see the new menu and its dashboards under the **Performance** tab in the Portal header.
+
+## Using the URL Tab
+
+1. **Source Server:** enter the Portal URL, port, authentication, and Ignore SSL Verification if needed.
+2. **Add dashboards:** click **+ Add dashboard** and paste the full dashboard URL (copy it from your browser's address bar while viewing the dashboard in Portal); the dashboard ID is picked out automatically. Add a row per dashboard. Alternatively, click **Upload Dashboard XML** to stage `.xml` files you already have, with no source server needed.
+3. **Export All:** each row shows its own status, with a **Retry** button if it fails. **Save Dashboards to File** downloads what has been exported as `dashboards.zip`, and **Reset** starts over (tick **Keep authentication** to carry your login over).
+4. **Review and adjust** each dashboard's Dashboard Menu, Menu Item and Dashboard Title, then fill in the **Target Server**, **Test Import**, and **Import All**.
+5. **Finish up on the target server** exactly as in [step 8 below](#8-finish-up-on-the-target-server).
+
+Steps 4 onward work the same way as on the Database tab, so the detailed descriptions of reviewing, testing and importing below apply to both. The URL tab does not have the Database tab's Test Credentials/Test Database buttons, step bar, or remembered settings.
 
 ## Setting Up a Read-Only Database Account
 
