@@ -82,7 +82,7 @@ To rebuild the tarball after making changes (e.g. before publishing a new releas
 ./package.sh
 ```
 
-This creates `dist/portal-dash-mgr-<branch>.tar.gz` containing the app code, `Dockerfile`, `docker-compose.yml`, `deploy.sh`, and the README — nothing else (`CHANGELOG.md`, `USER_GUIDE.md`, `TECHNICAL.md`, and the install PDF are reference/dev docs, not deployment requirements, so they're deliberately left out). Upload the result as an asset on a new GitHub Release so it's downloadable per above.
+This creates `dist/portal-dash-mgr-<branch>.tar.gz` containing the app code, `Dockerfile`, `docker-compose.yml`, `deploy.sh`, and the README — nothing else (`CHANGELOG.md`, `USER_GUIDE.md`, and `TECHNICAL.md` are reference/dev docs, not deployment requirements, so they're deliberately left out). Upload the result as an asset on a new GitHub Release so it's downloadable per above.
 
 ### Quick start
 

@@ -16,7 +16,7 @@ Versioning continues from the initial `v1.0.0` release. `v1.1.0`, `v1.2.0`, `v1.
 - "Save Dashboards to File" now exports the ticked dashboards first (skipping any already exported) and downloads them, instead of only bundling earlier exports. It names each XML after its `dashboardTitle` (e.g. `AQ_Webpath_2000065.xml`, falling back to `dashboard_<id>.xml` when untitled) and includes a `manifest.json` in the zip listing the source server, export time, and each dashboard's page ID, title, menu item, dashboard menu, and file name.
 - "Upload Dashboard XML" control above the Dashboards to Import list, letting one or more previously-exported (or otherwise obtained) dashboard XML files be staged for import directly, without needing to re-export them from a source server. Reinstates the `/api/format-xml` route (removed in v1.3.0) to pretty-print uploaded files for the preview.
 - `deploy.sh`: one-command deployment for a fresh RHEL-family host (RHEL, Rocky Linux, CentOS Stream, AlmaLinux 8/9). Checks for Docker, the Compose plugin, and `curl` (printing install commands for anything missing, without installing them automatically), prompts for or accepts `--port`, then builds and starts the container and waits for its health check.
-- `package.sh`: bundles the app code, `Dockerfile`, `docker-compose.yml`, `deploy.sh`, and the README into a single `dist/portal-dash-mgr-<branch>.tar.gz`, so the whole thing can be downloaded and deployed as one file without a `git clone`. `CHANGELOG.md`, `USER_GUIDE.md`, and the install PDF are deliberately excluded, as reference/dev docs rather than deployment requirements.
+- `package.sh`: bundles the app code, `Dockerfile`, `docker-compose.yml`, `deploy.sh`, and the README into a single `dist/portal-dash-mgr-<branch>.tar.gz`, so the whole thing can be downloaded and deployed as one file without a `git clone`. `CHANGELOG.md` and `USER_GUIDE.md` are deliberately excluded, as reference/dev docs rather than deployment requirements.
 - Published the first packaged release ([`v1.4.0`](https://github.com/DXNETOPS-FieldDev/portal-dashboard-mgr/releases/tag/v1.4.0)) with `portal-dash-mgr-v1.4.0.tar.gz` attached, so a new user has an actual file to download instead of needing to build one from a clone.
 
 - "Test Credentials" button on both the Source and Target server cards. It calls the new `POST /api/test-credentials`, which makes one read-only GET and reports whether the server accepted the credentials (401 = rejected, empty 403 = this address is blocked, anything else = accepted). The target check confirms the login only; import permission is still checked by Test Import.
@@ -82,9 +82,6 @@ Versioning continues from the initial `v1.0.0` release. `v1.1.0`, `v1.2.0`, `v1.
 
 ### Changed
 - Reskinned the UI to match the AppNeta color palette (blue accent replacing the original dark slate theme) and typography (Inter font), with lighter card/input borders and radii.
-
-### Docs
-- Updated the deployment/install guide to reference the Gitea server instead of GitHub.
 
 ## [v1.1.0] - 2026-08-17 – 2026-08-20
 

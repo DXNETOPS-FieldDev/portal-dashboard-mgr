@@ -18,9 +18,8 @@ OUT_FILE="${OUT_DIR}/portal-dash-mgr-${VERSION}.tar.gz"
 # definition, and the deployment script. Keep this list in sync with what a
 # fresh deployment actually needs; it's an explicit include list (not
 # "whatever git tracks") so stray dev-tooling files never end up in a
-# package by accident. CHANGELOG.md, USER_GUIDE.md, TECHNICAL.md, and the
-# install PDF are deliberately excluded -- reference/dev docs, not deployment
-# requirements.
+# package by accident. CHANGELOG.md, USER_GUIDE.md, and TECHNICAL.md are
+# deliberately excluded -- reference/dev docs, not deployment requirements.
 FILES=(
   app.py
   requirements.txt

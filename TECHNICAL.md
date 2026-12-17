@@ -281,7 +281,7 @@ Design points worth knowing before changing the page:
 | `Dockerfile` | `python:3.11-slim`; installs `requirements.txt`; runs `python app.py` (the Flask built-in server) on port 5000. |
 | `docker-compose.yml` | One service; maps `${HOST_PORT:-5000}` to container port 5000. No volumes or persistent state. |
 | `deploy.sh` | For RHEL-family hosts: verifies Docker, the Compose plugin and `curl` (it prints install commands for anything missing but installs nothing), asks for or accepts `--port`, writes `HOST_PORT` to `.env`, runs `docker compose up -d --build`, and polls `/health` for up to 15 seconds. |
-| `package.sh` | Bundles the app, container files, `deploy.sh` and the README into `dist/portal-dash-mgr-<branch>.tar.gz`. `CHANGELOG.md`, `USER_GUIDE.md`, `TECHNICAL.md` and the install PDF are deliberately left out as reference documents. |
+| `package.sh` | Bundles the app, container files, `deploy.sh` and the README into `dist/portal-dash-mgr-<branch>.tar.gz`. `CHANGELOG.md`, `USER_GUIDE.md` and `TECHNICAL.md` are deliberately left out as reference documents. |
 
 Rebuild after any code change: `docker compose up -d --build`. To run beside another instance, choose a different host port (`HOST_PORT=5001 docker compose up -d --build`).
 
