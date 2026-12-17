@@ -6,6 +6,8 @@ Versioning continues from the initial `v1.0.0` release. `v1.1.0`, `v1.2.0`, `v1.
 
 ## [Unreleased]
 
+## [v1.4.0] - 2026-10-26
+
 ### Added
 - "Upload Dashboard XML" control above the Dashboards to Import list, letting one or more previously-exported (or otherwise obtained) dashboard XML files be staged for import directly, without needing to re-export them from a source server. Reinstates the `/api/format-xml` route (removed in v1.3.0) to pretty-print uploaded files for the preview.
 - `deploy.sh`: one-command deployment for a fresh RHEL-family host (RHEL, Rocky Linux, CentOS Stream, AlmaLinux 8/9). Checks for Docker, the Compose plugin, and `curl` (printing install commands for anything missing, without installing them automatically), prompts for or accepts `--port`, then builds and starts the container and waits for its health check.
