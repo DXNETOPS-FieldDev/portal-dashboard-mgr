@@ -6,7 +6,10 @@ Versioning continues from the initial `v1.0.0` release. `v1.1.0`, `v1.2.0`, `v1.
 
 ## [Unreleased]
 
+These changes are in beta testing on the `feature/db-bulk-operations` branch and are not yet part of a release.
+
 ### Added
+- "Beta" badge next to the app name in the page header, and a beta notice at the top of the README, while this branch is in testing.
 - Step bar across the top of the page (Source, Select, Target, Export & edit, Test & import). It ticks stages off from page state, highlights the current one, and jumps to that part of the page when clicked.
 - Filter box over the discovered-dashboards list (matches title, menu, or page ID, and opens the menus with matches), plus a live "n of m selected" count. While a filter is active, Select all becomes "Select all matching" and, like the menu checkboxes, acts on the visible dashboards only; hidden dashboards keep their tick and are still counted.
 - Connection settings are remembered in the browser's `localStorage` (server URLs, ports, authentication type, usernames, Ignore SSL, database name/port/user, SSH user/port) and restored after a refresh. Passwords and tokens are never stored.

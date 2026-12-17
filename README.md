@@ -1,5 +1,7 @@
 # NetOps Portal Dashboard Manager
 
+> **Beta:** this branch (`feature/db-bulk-operations`) is in testing and not yet released. For production use, take the latest release from [Releases](https://github.com/DXNETOPS-FieldDev/portal-dashboard-mgr/releases) or the `main` branch.
+
 A lightweight web tool for exporting dashboards from one DX NetOps Portal server and importing them into another, without needing to hand-craft REST calls. It wraps the Portal's dashboard web service in a simple browser UI: list **all** the dashboards on a source server, tick the ones you want, export their XML to a file or to a target server, and import them — with authentication, SSL, and menu-hierarchy checks built in throughout. The same workflow handles a single dashboard or the whole server.
 
 Copying a dashboard between NetOps Portal servers (e.g. dev to prod, or between two independently-managed Portal instances) normally means hand-crafting authenticated `curl`/Postman calls against the dashboard web service, then manually tracking down and editing the XML's menu-placement and title fields to avoid collisions on the target server. This tool exists so anyone with Portal admin/designer rights — not just someone comfortable scripting REST calls — can do that migration from a browser: export, review, edit the pieces that need to change per-environment, and import, with the collision-prone fields called out at every step.
